@@ -1,0 +1,6 @@
+# rahasia
+.env
+
+# hasil build
+*.exe
+/bin/

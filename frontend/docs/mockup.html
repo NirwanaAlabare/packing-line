@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Packing Line — Mockup Aplikasi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f1f3fa;--card:#fff;--ink:#1f2534;--ink2:#4b5366;--mute:#8b93a5;--line:#e8ebf1;--soft:#f7f8fb;
+  --pri:#5b6be0;--pri2:#eef0fd;--pri3:#c9cff7;
+  --ok:#2f9e84;--ok2:#e6f5f0;--warn:#d4912b;--warn2:#fcf3e3;--bad:#d65f69;--bad2:#fcecee;
+  --sky:#3d8fcb;--sky2:#e8f2fa;--vio:#8862cf;--vio2:#f2edfb;
+  --r:14px;--sh:0 1px 2px rgba(30,40,70,.04),0 2px 10px rgba(30,40,70,.05);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#dde2ea;color:var(--ink);font-size:13px;-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+.stage{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center}
+.device{width:960px;height:600px;background:var(--bg);border-radius:20px;box-shadow:0 0 0 9px #2a2e37,0 0 0 10px #444a55,0 24px 60px rgba(0,0,0,.28);overflow:hidden;display:flex;flex-direction:column;position:relative;transform-origin:top center;flex:none}
+.device.wide{width:1280px;height:780px;border-radius:12px;box-shadow:0 0 0 1px #c8cdd7,0 24px 60px rgba(0,0,0,.16)}
+
+/* header */
+.hdr{height:48px;flex:none;display:flex;align-items:center;gap:12px;padding:0 14px;background:#fff;border-bottom:1px solid var(--line)}
+.logo{width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,#7b89ee,#5b6be0);display:grid;place-items:center;color:#fff}
+.brand b{font-size:14px;font-weight:700;display:block;line-height:1.1}
+.brand small{font-size:11px;color:var(--mute)}
+.hdr .sp{flex:1}
+.demo{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--mute)}
+.seg{display:flex;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:2px}
+.seg button{padding:5px 11px;border-radius:8px;font-size:12px;font-weight:600;color:var(--ink2)}
+.seg button.on{background:#fff;color:var(--pri);box-shadow:0 1px 3px rgba(30,40,70,.12)}
+.clock{text-align:right;line-height:1.15}
+.clock b{font-size:14px;font-weight:700}
+.clock small{display:block;font-size:10.5px;color:var(--mute)}
+.ava{display:flex;align-items:center;gap:8px;padding-left:12px;border-left:1px solid var(--line)}
+.ava i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:12px;background:var(--pri2);color:var(--pri)}
+.ava b{font-size:12.5px;display:block;line-height:1.1}
+.ava small{font-size:10.5px;color:var(--mute)}
+.main{flex:1;min-height:0;padding:10px;display:flex}
+.main>*{flex:1;min-width:0}
+
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);border:1px solid #edf0f4}
+.ttl{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
+.p-ok{background:var(--ok2);color:var(--ok)}.p-warn{background:var(--warn2);color:var(--warn)}.p-bad{background:var(--bad2);color:var(--bad)}
+.p-pri{background:var(--pri2);color:var(--pri)}.p-sky{background:var(--sky2);color:var(--sky)}.p-vio{background:var(--vio2);color:var(--vio)}.p-mute{background:var(--soft);color:var(--mute);border:1px solid var(--line)}
+.bar{height:8px;border-radius:8px;background:#edf0f5;overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:8px;background:var(--pri);transition:width .4s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border-radius:10px;font-weight:600;font-size:13px;background:var(--soft);border:1px solid var(--line);color:var(--ink2)}
+.btn:hover{background:#eef1f6}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.pri:hover{background:#4e5ed6}
+.btn.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{height:28px;padding:0 10px;font-size:12px;border-radius:8px}
+.sel{height:34px;border:1px solid var(--line);border-radius:9px;padding:0 8px;background:#fff;font-size:12.5px;min-width:0}
+.sel:focus,.inp:focus{outline:2px solid var(--pri3);border-color:var(--pri)}
+.inp{height:34px;border:1px solid var(--line);border-radius:9px;padding:0 10px;background:#fff;font-size:12.5px}
+.scroll{overflow:auto;scrollbar-width:thin}
+
+/* ===== OPERATOR ===== */
+.op{display:grid;grid-template-columns:236px minmax(0,1fr);gap:10px;height:100%}
+.polist{display:flex;flex-direction:column;padding:10px;gap:6px;min-height:0}
+.polist .hd{display:flex;justify-content:space-between;align-items:center;padding:0 2px 2px}
+.polist .hd2{display:flex;justify-content:space-between;font-size:10px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.04em;padding:0 9px 0 13px}
+.pos{display:flex;flex-direction:column;gap:4px;overflow:auto;min-height:0;flex:1;scrollbar-width:thin}
+.po{display:flex;flex-direction:column;gap:0;padding:5px 9px 6px 13px;border-radius:10px;background:var(--soft);border:1.5px solid transparent;text-align:left;position:relative;overflow:hidden;flex:none}
+.po:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--pc)}
+.po .r{display:flex;justify-content:space-between;gap:6px;align-items:baseline}
+.po b{font-size:12.5px}
+.po small{font-size:10.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.po>i{position:absolute;left:4px;bottom:0;height:3px;background:var(--pc);opacity:.55;border-radius:0 3px 3px 0}
+.po.on{background:var(--pcs);border-color:var(--pc)}
+.po.zero b.num{color:var(--bad)}
+.opC{display:flex;flex-direction:column;gap:8px;min-height:0}
+.stats{display:grid;grid-template-columns:1.7fr 1fr 1fr;gap:8px;flex:none}
+.st{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--bgc);text-align:left;border:1px solid rgba(30,40,70,.04);transition:transform .1s}
+.st:active{transform:scale(.97)}
+.st .ti{width:32px;height:32px;border-radius:10px;background:#fff;display:grid;place-items:center;color:var(--fgc);flex:none}
+.st small{display:block;font-size:10.5px;color:var(--ink2);font-weight:600;white-space:nowrap}
+.st b{font-size:19px;font-weight:800;color:var(--fgc);line-height:1.15;white-space:nowrap}
+.st b span{font-size:11px;font-weight:600;color:var(--ink2)}
+.st .go{margin-left:auto;color:var(--fgc);opacity:.5;font-size:15px}
+.ctns{padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-height:0;flex:1}
+.ctns .hd{display:flex;align-items:center;gap:9px;flex:none}
+.ctns .hd .dot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.ctns .hd b{font-size:13.5px;display:block}
+.ctns .hd small{color:var(--mute);font-size:11px}
+.fseg{display:flex;gap:4px;margin-left:auto;flex:none}
+.fseg button{padding:5px 10px;border-radius:9px;font-size:11.5px;font-weight:600;color:var(--ink2);background:var(--soft);border:1px solid var(--line);display:flex;gap:5px;align-items:center}
+.fseg button span{font-size:10.5px;background:#fff;border-radius:7px;padding:0 5px}
+.fseg button.on{background:var(--cs);border-color:var(--c);color:var(--ink)}
+.cgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px;overflow:auto;min-height:0;flex:1;align-content:start;scrollbar-width:thin;padding:3px}
+.ck{height:44px;border-radius:10px;border:1.5px solid #e6e9ef;background:#fafbfc;position:relative;overflow:hidden;font-weight:700;font-size:12.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;color:var(--ink2)}
+.ck small{font-size:9.5px;font-weight:600;color:var(--mute)}
+.ck i{position:absolute;left:0;bottom:0;height:4px;background:#efb45f}
+.ck.full{background:#e8f6f0;border-color:#c6e7da;color:#2f9e84}
+.ck.full small{color:#3aa78a}
+.ck.part{background:#fff7ea;border-color:#f5e0bb;color:#9a6a1d}
+.ck.part small{color:#b98a3e}
+.ck.on{border-color:var(--c);box-shadow:0 0 0 3px var(--cs);background:#fff;color:var(--ink)}
+.act{padding:10px 12px;display:flex;flex-direction:column;gap:9px;flex:none}
+.ah{display:flex;align-items:center;gap:10px}
+.an{padding:2px 6px;text-align:center;min-width:72px}
+.an small{font-size:10px;color:var(--mute);display:block;text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+.an b{font-size:22px;font-weight:800;line-height:1}
+.an b span{font-size:11px;color:var(--mute);font-weight:600}
+.navb{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--ink2);font-size:16px}
+.navb:disabled{opacity:.35}
+.ctnfill{flex:1;min-width:0;padding-left:6px}
+.ctnfill .top{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);margin-bottom:5px}
+.ctnfill .top b{font-size:15px;color:var(--ink)}
+.ctnfill .bar>i{background:var(--c)}
+.ctnfill .by{font-size:11px;color:var(--mute);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sizes{display:grid;gap:8px;height:108px}
+.sz{position:relative;border-radius:12px;background:var(--sb);border:1.5px solid transparent;padding:8px 11px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;transition:transform .08s}
+.sz:active{transform:scale(.97)}
+.sz .r1{display:flex;justify-content:space-between;align-items:center}
+.sz .lb{font-size:18px;font-weight:800;color:var(--sf)}
+.sz .v{font-size:22px;font-weight:800;line-height:1}
+.sz .v small{font-size:12px;color:var(--ink2);font-weight:600}
+.sz .bar{background:rgba(255,255,255,.85);height:7px}
+.sz .bar i{background:var(--sf)}
+.sz .ws{font-size:11px;color:var(--ink2)}
+.sz .ws b{color:var(--ink)}
+.sizes.many{gap:6px}
+.sizes.many .sz{padding:7px 7px;border-radius:10px}
+.sizes.many .lb{font-size:15px}
+.sizes.many .v{font-size:17px}
+.sizes.many .v small{font-size:10.5px}
+.sizes.many .pill{font-size:10px;padding:1px 5px}
+.sizes.many .ws{font-size:10px}
+.sz.full{background:#e8f6f0}
+.sz.full .lb{color:#2f9e84}.sz.full .bar i{background:#4fb699}
+.sz.empty{opacity:.5}
+.sz.flash{animation:fl .5s}
+.sz.shake{animation:sh .35s}
+@keyframes fl{0%{border-color:var(--sf);box-shadow:0 0 0 4px rgba(91,107,224,.25)}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes sh{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.scanrow{display:flex;gap:8px;flex:none}
+.scanbox{flex:1;display:flex;align-items:center;gap:8px;height:46px;border-radius:12px;border:1.5px solid var(--pri3);background:#fff;padding:0 6px 0 12px}
+.scanbox:focus-within{border-color:var(--pri);box-shadow:0 0 0 3px var(--pri2)}
+.scanbox input{flex:1;border:0;outline:0;font-size:15px;font-weight:600;min-width:0;background:none}
+.scanbox input::placeholder{font-weight:500;color:#a6adbb}
+.fb{flex:1.25;display:flex;align-items:center;gap:10px;border-radius:12px;padding:0 12px;height:46px;background:#fff;border:1px solid var(--line);font-size:12.5px;min-width:0}
+.fb .fi{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none;font-weight:800;font-size:14px;background:var(--soft);color:var(--mute)}
+.fb b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fb small{display:block;color:var(--ink2);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fb>div{min-width:0}
+.fb.ok{background:var(--ok2);border-color:#c5e8dc}.fb.ok .fi{background:var(--ok);color:#fff}.fb.ok b{color:var(--ok)}
+.fb.bad{background:var(--bad2);border-color:#f3cdd1}.fb.bad .fi{background:var(--bad);color:#fff}.fb.bad b{color:var(--bad)}
+.fb.done{background:var(--pri2);border-color:var(--pri3)}.fb.done .fi{background:var(--pri);color:#fff}.fb.done b{color:var(--pri)}
+.prow{display:grid;grid-template-columns:34px 1fr 76px 56px;align-items:center;gap:8px;font-size:12px}
+/* ===== LEADER ===== */
+.ld{display:grid;grid-template-columns:330px minmax(0,1fr);gap:10px;height:100%}
+.ldL{padding:12px;display:flex;flex-direction:column;gap:8px;min-height:0}
+.lrow{display:grid;grid-template-columns:8px 1fr auto auto;gap:10px;align-items:center;padding:7px 10px;border-radius:11px;border:1.5px solid transparent;text-align:left;width:100%}
+.lrow:hover{background:var(--soft)}
+.lrow.on{border-color:var(--pri);background:var(--pri2)}
+.lrow .ldot{width:8px;height:8px;border-radius:50%}
+.lrow b{font-size:12.5px;display:block}
+.lrow small{font-size:10.5px;color:var(--mute);display:block;white-space:nowrap}
+.lrow .n{text-align:right}
+.lrow .n b{font-size:13px}
+.lhead{display:grid;grid-template-columns:8px 1fr auto auto;gap:10px;padding:0 12px;font-size:10px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.lhead span:nth-child(3),.lhead span:nth-child(4){text-align:right}
+.mini{padding:7px 2px}
+.mini .t{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px}
+.mini .t b{font-size:12px}
+.mini .t span{color:var(--mute);font-size:11px}
+.ldR{display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;gap:4px;padding:8px 8px 0;border-bottom:1px solid var(--line);flex:none}
+.tab{white-space:nowrap;padding:9px 12px 10px;font-weight:600;font-size:13px;color:var(--mute);border-bottom:2.5px solid transparent;display:flex;gap:7px;align-items:center}
+.tab.on{color:var(--pri);border-color:var(--pri)}
+.tab .ct{font-size:10.5px;background:var(--soft);border:1px solid var(--line);color:var(--ink2);padding:0 6px;border-radius:9px}
+.tab .tsub{font-size:10.5px;color:var(--mute);font-weight:500}
+.tabctx{white-space:nowrap;margin-left:auto;align-self:center;font-size:12px;color:var(--ink2);padding-right:6px}
+.ldB{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px 12px 12px;gap:10px}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th{position:sticky;top:0;background:#fff;text-align:left;font-size:10.5px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;padding:7px 8px;border-bottom:1px solid var(--line);z-index:1}
+.tbl td{padding:7px 8px;border-bottom:1px solid #f1f3f7}
+.tbl tr.rsel{background:#f6f7fe}
+.tbl tr.x td{color:var(--mute);text-decoration:line-through}
+.tbl tr.x td.nx{text-decoration:none}
+.tbl .r{text-align:right}
+.tbl .c{text-align:center}
+.cb{width:18px;height:18px;accent-color:var(--pri)}
+.foot{display:flex;align-items:center;gap:10px;flex:none;padding-top:10px;border-top:1px solid var(--line)}
+.foot .info{font-size:12px;color:var(--ink2);flex:1}
+.foot .info b{color:var(--ink)}
+.frm{display:grid;grid-template-columns:1fr 28px 1fr 1fr;gap:10px;align-items:end;flex:none}
+.frm label{display:block;font-size:11px;color:var(--mute);font-weight:600;margin-bottom:4px}
+.frm .sel{width:100%}
+.frm .arr{height:34px;display:grid;place-items:center;color:var(--mute);font-size:18px}
+.stp{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fff}
+.stp button{width:30px;height:30px;font-size:16px;color:var(--ink2);background:var(--soft)}
+.stp input{width:46px;height:30px;border:0;text-align:center;font-weight:700;outline:0}
+.qmax{font-size:11px;color:var(--pri);font-weight:600;margin-left:6px}
+.prv{font-size:12px}
+.prv .a{color:var(--bad)}.prv .b{color:var(--ok)}
+.mx td,.mx th{text-align:right}
+.mx td:first-child,.mx th:first-child{text-align:left}
+
+/* ===== MANAGER ===== */
+.mg{display:flex;flex-direction:column;gap:10px;height:100%;min-height:0}
+.flt{display:flex;align-items:center;gap:8px;padding:9px 12px;flex:none;flex-wrap:wrap}
+.flt label{font-size:11px;color:var(--mute);font-weight:600}
+.mgB{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;flex:none}
+.kpi{padding:11px 13px}
+.kpi small{font-size:11px;color:var(--mute);font-weight:600;display:block}
+.kpi b{font-size:23px;font-weight:800;display:block;margin:4px 0 2px}
+.kpi span{font-size:11px;color:var(--ink2)}
+.row2{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:10px;flex:none}
+.chart{padding:12px 14px}
+.chd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.chd b{font-size:13.5px}
+.leg{display:flex;gap:10px;font-size:11px;color:var(--ink2)}
+.leg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.plcards{padding:12px 14px;display:flex;flex-direction:column;gap:10px;max-height:282px;overflow:auto;scrollbar-width:thin}
+.plk{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
+.plk b{font-size:12.5px}
+.plk small{font-size:11px;color:var(--mute)}
+.plk .pc{font-size:17px;font-weight:800;color:var(--pri);grid-row:span 2;text-align:right}
+.plk .sb{grid-column:1/3;display:grid;gap:4px;margin-top:4px}
+.sbars{display:flex;gap:4px}
+.sbars div{flex:1}
+.sbars small{display:block;font-size:10px;text-align:center;color:var(--mute);margin-top:2px}
+.sbars .bar{height:6px}
+.row3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:10px;flex:1;min-height:0}
+.row3>.card{display:flex;flex-direction:column;min-height:0;padding:12px 14px}
+.typ{font-size:10.5px}
+.row3 .tbl td{white-space:nowrap}
+
+/* modal */
+.ov{position:absolute;inset:0;background:rgba(30,37,52,.32);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center;z-index:50;padding:18px}
+.ov.on{display:flex}
+.mdl{background:#fff;border-radius:16px;width:100%;max-width:780px;max-height:100%;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(20,30,50,.25);animation:pop .18s}
+@keyframes pop{from{transform:translateY(8px) scale(.98);opacity:0}}
+.mh{display:flex;align-items:flex-start;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+.mh b{font-size:15px;display:block}
+.mh small{font-size:12px;color:var(--mute)}
+.mh .x{margin-left:auto;width:32px;height:32px;border-radius:9px;background:var(--soft);font-size:18px;color:var(--ink2);flex:none}
+.mb{padding:12px 16px 16px;overflow:auto;min-height:0}
+.msum{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.msum div{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:11px;color:var(--mute)}
+.msum div b{display:block;font-size:16px;color:var(--ink)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.cg{border:1.5px solid var(--line);border-radius:11px;padding:8px 10px;text-align:left;background:#fff}
+.cg b{font-size:13px}
+.cg small{display:block;font-size:11px;color:var(--mute);margin-top:2px}
+.cg .bar{margin-top:6px;height:6px}
+.cg.on{border-color:var(--pri);background:var(--pri2)}
+.cg.full{background:#fafdfc}
+.cpick{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+.cp{aspect-ratio:1;border-radius:9px;border:1.5px solid var(--line);font-size:11.5px;font-weight:700;position:relative;overflow:hidden;background:#fff}
+.cp i{position:absolute;left:0;right:0;bottom:0;background:#dfe3fb}
+.cp span{position:relative}
+.cp.full{background:var(--ok2);border-color:#c5e8dc;color:var(--ok)}
+.cp.full i{display:none}
+.cp.on{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri3)}
+.formula{font-size:11.5px;color:var(--ink2);background:var(--soft);border:1px dashed var(--line);border-radius:10px;padding:7px 10px;margin-bottom:10px}
+.toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%) translateY(20px);background:#273046;color:#fff;padding:10px 16px;border-radius:12px;font-size:12.5px;font-weight:500;opacity:0;transition:.25s;z-index:60;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.empty-st{padding:30px;text-align:center;color:var(--mute)}
+/* ===== v5: modal & popup dari atas, matriks karton ===== */
+.ov{align-items:flex-start;padding-top:12px}
+.mdl{max-height:calc(100% - 4px);animation:drop .22s ease-out}
+@keyframes drop{from{transform:translateY(-30px);opacity:0}}
+.pop{position:absolute;top:10px;left:50%;width:500px;transform:translate(-50%,-150%);transition:transform .3s cubic-bezier(.2,.9,.3,1.15);z-index:70;display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:16px;background:#fff;box-shadow:0 14px 40px rgba(30,40,70,.22);border:1.5px solid var(--line);pointer-events:none}
+.pop.on{transform:translate(-50%,0)}
+.pop .pi{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:22px;font-weight:800;color:#fff;flex:none}
+.pop .pt{min-width:0}
+.pop .pt b{display:block;font-size:16px}
+.pop .pt small{display:block;font-size:12.5px;color:var(--ink2);margin-top:2px}
+.pop .pq{margin-left:auto;text-align:right;flex:none}
+.pop .pq b{font-size:24px;font-weight:800;display:block;line-height:1}
+.pop .pq small{font-size:11px;color:var(--mute)}
+.pop.ok{border-color:#bfe5d8;background:#f3fbf8}.pop.ok .pi{background:var(--ok)}.pop.ok .pt b{color:#22785f}
+.pop.bad{border-color:#f2c7cc;background:#fff6f7}.pop.bad .pi{background:var(--bad)}.pop.bad .pt b{color:#b84652}
+.pop.done{border-color:var(--pri3);background:#f6f7ff}.pop.done .pi{background:var(--pri)}.pop.done .pt b{color:var(--pri)}
+.scanbox .hint{font-size:11px;color:var(--mute);white-space:nowrap;margin-right:4px}
+.csearch{display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:var(--soft);color:var(--mute);flex:none}
+.csearch:focus-within{border-color:var(--c);background:#fff}
+.csearch input{border:0;outline:0;background:none;width:104px;font-size:12px;font-weight:600;color:var(--ink)}
+.wpo{border:1px solid var(--line);border-left:4px solid var(--pc);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.wph{display:flex;align-items:center;gap:12px;padding:8px 12px;background:var(--soft);font-size:12px;color:var(--ink2)}
+.wph b{font-size:14px;color:var(--ink)}
+.wph .wpt{margin-left:auto}
+.wph .wpt b{color:var(--warn);font-size:15px}
+.wtb{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}
+.wtb th{font-size:11px;font-weight:700;color:var(--mute);padding:6px 8px;text-align:center;border-bottom:1px solid var(--line)}
+.wtb th:first-child{text-align:left;padding-left:12px}
+.wtb td{padding:7px 8px;text-align:center;border-bottom:1px solid #f1f3f7}
+.wtb td:first-child{text-align:left;padding-left:12px}
+.wtb tbody tr:not(.sub){cursor:pointer}
+.wtb tbody tr:not(.sub):hover{background:#fafbfd}
+.wtb tr:last-child td{border-bottom:0}
+.wtb td.z{color:var(--bad);background:var(--bad2);font-weight:700}
+.wtb td.t{font-weight:800;background:#fbf6ec}
+.wtb tr.sub td{font-weight:700;color:var(--ink2);background:#f7f8fb;font-size:12px}
+.wl{display:flex;align-items:center;gap:8px}
+.wl b{font-size:13px;display:block}
+.wl small{font-size:10.5px;color:var(--mute);display:block;line-height:1.3}
+.ifl{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.cfl{display:flex;flex-direction:column;align-items:flex-start;padding:5px 11px;border-radius:10px;background:var(--soft);border:1.5px solid var(--line);font-size:11px;color:var(--mute);text-align:left}
+.cfl b{font-size:15px;color:var(--ink)}
+.cfl.on{border-color:var(--pri);background:var(--pri2)}
+.cfl.on b{color:var(--pri)}
+.ctb{border:1px solid var(--line);border-radius:10px}
+.ctb tr.gt td{background:var(--pri2);color:var(--pri)}
+.pgt td{padding:6px 8px}
+.pgt td.r{white-space:nowrap}
+.ld.full{grid-template-columns:minmax(0,1fr)}
+.ld.full .ldL{display:none}
+#ldB .btn{white-space:nowrap}
+.pgt tr.lh td{background:var(--soft);border-top:6px solid #fff}
+.pgt tr.gt td{background:var(--pri2);color:var(--pri);font-weight:800}
+.plv tr.pc td{border-top:1px dashed var(--line)}
+.plv td{vertical-align:top}
+.isr{display:flex;align-items:center;gap:6px;min-height:20px}
+.isr+.isr{margin-top:3px}
+.isw{width:165px;flex:none;font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.isw small{font-weight:500;color:var(--mute);font-size:10.5px}
+.iss{display:flex;flex-wrap:wrap;gap:3px}
+.sq{padding:1px 6px;border-radius:6px;background:var(--soft);font-size:11px;color:var(--ink2)}
+.sq b{color:var(--pri)}
+.ldg{grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:7px;flex:none;overflow:visible}
+.ldg .ck{height:52px;font-size:13.5px}
+.ldsum{display:flex;align-items:center;gap:12px;font-size:11.5px;color:var(--ink2);margin-bottom:10px;flex:none}
+.ldsum .seg3{flex:1;display:flex;height:8px;border-radius:5px;overflow:hidden;gap:2px}
+.ldsum span{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.ldsum span b{width:10px;height:10px;border-radius:3px}
+.drng{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--mute);flex:none}
+.drng .inp{width:128px;height:34px;padding:0 8px}
+.pgr{display:flex;align-items:center;gap:4px;margin-left:auto}
+.pgr .pgi{font-size:11.5px;color:var(--mute);margin-right:6px}
+.pgr button{min-width:30px;height:30px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:12px;font-weight:600;color:var(--ink2)}
+.pgr button.on{background:var(--pri2);border-color:var(--pri);color:var(--pri)}
+.pgr button:disabled{opacity:.4;cursor:default}
+.pgdot{color:var(--mute);font-size:12px;padding:0 2px}
+.posrc{height:32px;flex:none}
+.posrc input{width:100%;font-size:12px}
+.mgR{flex:1;display:flex;flex-direction:column;min-height:0}
+.mgB2{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px 14px 14px;gap:10px}
+.mflt{display:flex;align-items:center;gap:8px;flex:none}
+.mcard{display:flex;flex-direction:column;min-height:0;gap:8px}
+.mcard .chd{flex:none}
+.chd .sub{font-size:11px;color:var(--mute)}
+.mkpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;flex:none}
+.mk{border-radius:12px;padding:10px 14px}
+.mk small{display:block;font-size:11px;font-weight:600;color:var(--ink2)}
+.mk b{display:block;font-size:22px;font-weight:800;margin:2px 0}
+.mk span{font-size:11px;color:var(--ink2)}
+.mgsum{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;flex:1;min-height:0}
+.mgsum>.mcard{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.mtb td{vertical-align:middle}
+.wsg{display:flex;flex-direction:column;align-items:flex-end;font-size:10.5px;color:var(--mute)}
+.wsg b{color:var(--bad);font-weight:700}
+.tpo{display:grid;grid-template-columns:1fr 1fr;gap:8px;overflow:auto;min-height:0;scrollbar-width:thin;align-content:start}
+.tpb{border-radius:11px;background:var(--soft);padding:8px 10px 8px 13px;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:3px}
+.tpb::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--pc)}
+.tpb .t{display:flex;justify-content:space-between;align-items:center;font-size:12.5px}
+.tpb .t .pill{font-size:10px;padding:0 6px}
+.tpb .q{font-size:20px;font-weight:800;color:var(--ink)}
+.tpb .q small{font-size:11px;font-weight:600;color:var(--mute)}
+.tpb.z .q{color:var(--mute)}
+.tpb .l{display:flex;flex-wrap:wrap;gap:3px;min-height:19px}
+.tpb .l span{font-size:10.5px;padding:1px 6px;border-radius:6px;color:var(--ink)}
+.tpb .l em{font-size:10.5px;color:var(--mute)}
+.tpb .ft{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mute)}
+.mctn{display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px;flex:1;min-height:0}
+.mpl{display:flex;flex-direction:column;gap:6px;min-height:0;padding-right:4px}
+.mpl .po .pill{font-size:10px;padding:0 6px}
+.mgg{grid-template-columns:repeat(auto-fill,minmax(70px,1fr))}
+.knot{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:none}
+.nbox{border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;gap:6px}
+.nb1{background:#fff4f4;border:1px solid #f6d6d6}
+.nb2{background:#fff8ec;border:1px solid #f5e2bf}
+.nh{font-size:12px;font-weight:700;color:var(--ink);display:flex;gap:6px;align-items:center}
+.nh span{font-size:11px;font-weight:600;color:var(--mute)}
+.nl{display:flex;flex-wrap:wrap;gap:5px}
+.nl em{font-size:11.5px;color:var(--mute)}
+.nchip{display:flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:12px}
+.nchip .pill{font-size:10px;padding:0 5px}
+.nchip small{font-size:10.5px;color:var(--mute);font-weight:600}
+.nchip:hover{border-color:var(--pri)}
+.ksrch{display:flex;align-items:center;gap:10px;flex:none}
+.kwrap{position:relative;width:380px}
+.kdd{position:absolute;top:42px;left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(20,30,50,.15);z-index:20;padding:4px;display:flex;flex-direction:column}
+.kdd button{display:grid;grid-template-columns:44px 1fr;gap:0 8px;text-align:left;padding:6px 8px;border-radius:8px;align-items:center}
+.kdd button:hover,.kdd button:first-child{background:var(--soft)}
+.kdd b{font-size:12.5px}
+.kdd small{grid-column:2;font-size:11px;color:var(--mute)}
+.kk{grid-row:span 2;font-size:10px;font-weight:700;border-radius:6px;padding:2px 0;text-align:center}
+.k-po{background:#eef0fd;color:#5b6be0}.k-ws{background:#e6f5ef;color:#2f9e84}.k-st{background:#fff1dc;color:#a86d14}
+.ksel{font-size:12px;color:var(--ink2);white-space:nowrap}
+.ksec{margin-bottom:14px}
+.ksh{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--ink2);margin-bottom:6px;white-space:nowrap;position:sticky;top:0;background:#fff;padding:4px 0;z-index:2}
+.ksh b{font-size:14px;color:var(--ink)}
+.bx{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.sta td{padding-top:7px;padding-bottom:7px}
+.sta tr.rk td{background:#fff8f8}
+.lnz{display:flex;gap:3px;margin-top:3px}
+.lnz span,.kc .ln{font-size:10px;padding:0 5px;border-radius:5px;color:var(--ink);font-weight:600}
+.kban{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;flex:1;min-height:0}
+.kcol{border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:0}
+.kch{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px}
+.kch b{font-size:13px}.kch span{font-size:11px;color:var(--ink2)}
+.kcs{display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0;scrollbar-width:thin}
+.kc{background:#fff;border-radius:12px;padding:9px 12px 9px 15px;position:relative;cursor:pointer;box-shadow:0 1px 3px rgba(30,40,70,.08);display:flex;flex-direction:column;gap:4px;flex:none}
+.kc::before{content:'';position:absolute;left:0;top:10px;bottom:10px;width:4px;border-radius:0 4px 4px 0;background:var(--pc)}
+.kc .r1{display:flex;justify-content:space-between;align-items:center}.kc .r1 b{font-size:13.5px}
+.kc .r2 small{font-size:11px;color:var(--mute)}
+.kc .r3{display:flex;align-items:center;gap:12px}
+.ring{width:50px;height:50px;border-radius:50%;background:conic-gradient(var(--rc) calc(var(--v)*1%),#eceff4 0);display:grid;place-items:center;flex:none}
+.ring span{width:38px;height:38px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:11.5px;font-weight:800}
+.kn{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex:1}
+.kn b{display:block;font-size:15px}.kn small{font-size:10.5px;color:var(--mute)}
+.kc .r4{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.kc .r4 .pill{font-size:10px}
+.kc .r5{display:flex;flex-wrap:wrap;gap:3px 8px;font-size:11px;color:var(--ink2)}
+.kc .r5 span:first-child{font-weight:700;color:var(--ink)}
+.kc .r6{font-size:11px;color:var(--ink2);background:var(--soft);border-radius:7px;padding:3px 8px}
+.kc .r6{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.kc .r6 .wl{font-size:10px;font-weight:700;color:var(--mute);margin-right:2px}
+.kc .r6 .wc{font-size:10.5px;padding:0 6px;border-radius:5px;color:var(--ink)}
+.kc .r6 .wt{font-size:11px;margin-left:auto}
+.wipsum{display:flex;align-items:center;gap:8px;flex:none;background:var(--soft);border-radius:12px;padding:8px 14px}
+.wipsum div{display:flex;flex-direction:column;padding:0 6px}
+.wipsum small{font-size:10.5px;color:var(--mute);font-weight:600}
+.wipsum b{font-size:16px}
+.wipsum em{font-style:normal;font-size:10px;color:var(--mute)}
+.wipsum .big b{font-size:20px;color:var(--pri)}
+.wipsum .wop{color:var(--mute);font-weight:700;font-size:15px}
+.wtbl td{padding-top:5px;padding-bottom:5px}
+.wtbl td.wb{font-weight:700;background:#f7f8fc}
+.wtbl tr.wlh td{background:var(--pri2);border-top:6px solid #fff}
+.wtbl th{white-space:nowrap}
+.wleg{display:flex;align-items:center;gap:14px;font-size:11.5px;color:var(--ink2);flex:none}
+.wleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.wleg i.c0{background:#dfe3fb}.wleg i.c1{background:#d3f0e3}.wleg i.c2{background:#fde6cc}
+.wln{margin-bottom:14px}
+.wlh2{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--ink2);margin-bottom:8px;position:sticky;top:0;background:#fff;z-index:2;padding:3px 0}
+.wlh2 .pill{font-size:12.5px;font-weight:700}
+.wlh2 b{font-size:15px;color:var(--ink)}
+.wgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:10px}
+.wcd{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px 10px 14px;text-align:left;display:flex;flex-direction:column;gap:1px;position:relative;overflow:hidden;box-shadow:0 1px 3px rgba(30,40,70,.05);transition:.15s}
+.wcd::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--pc)}
+.wcd:hover{border-color:var(--pri);box-shadow:0 4px 14px rgba(91,107,224,.15)}
+.wcd small{font-size:9.5px;font-weight:700;letter-spacing:.06em;color:#b3b9c6}
+.wcd .wpn{font-size:13.5px;margin-bottom:1px}
+.wcd .wst{font-size:10.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:5px}
+.wcd .wbig{font-size:28px;font-weight:800;color:#2f8f63;line-height:1.1;margin:1px 0 6px}
+.wch{display:flex;gap:4px}
+.wch span{font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;white-space:nowrap}
+.wch .c0{background:#e6e9fb;color:#4a55b8}.wch .c1{background:#ddf3e8;color:#2f8f63}.wch .c2{background:#fdecd6;color:#b5651d}
+.wcols{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;align-items:start}
+.wcol{display:flex;flex-direction:column;gap:10px}
+.wlhd{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-radius:12px;color:#fff;background:linear-gradient(135deg,var(--lc),color-mix(in srgb,var(--lc) 70%,#3a3f6b));box-shadow:0 3px 10px color-mix(in srgb,var(--lc) 35%,transparent)}
+.wlhd b{font-size:14px}
+.wlhd span{font-size:12px;font-weight:700;background:rgba(255,255,255,.25);padding:2px 10px;border-radius:10px}
+.wcols .wcd{border:0;background:#fff;box-shadow:0 1px 4px rgba(30,40,70,.08)}
+.wcols .wcd::before{display:none}
+.wcols .wcd:hover{background:#f3f5fe}
+.wcols .wcd .wpn{margin-bottom:8px}
+.mflt.sm{gap:6px}
+.mflt.sm .inp{width:128px!important}
+.ldB .wcols{gap:8px}
+.ldB .wlhd{padding:8px 10px}
+.ldB .wlhd b{font-size:12.5px}
+.ldB .wlhd span{font-size:11px;padding:1px 7px}
+.ldB .wcd{padding:8px 9px}
+.ldB .wcd .wbig{font-size:22px;margin:0 0 4px}
+.ldB .wch{gap:3px;flex-wrap:wrap}
+.ldB .wch span{font-size:10px;padding:1px 5px}
+.ldB .wleg{gap:10px;font-size:10.5px}
+.cchips{display:flex;flex-wrap:wrap;gap:4px}
+.cc{padding:2px 8px;border-radius:7px;background:#fff;border:1px solid var(--line);font-size:11.5px;color:var(--ink2)}
+.cc b{color:var(--pri)}
+.cc:hover{border-color:var(--pri)}
+.wsl{display:flex;gap:6px;flex-wrap:wrap;flex:none}
+.wsc{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:8px;background:var(--soft);border:1px solid var(--line);font-size:11px;color:var(--ink2);white-space:nowrap}
+.wsc i{width:9px;height:9px;border-radius:50%}
+.wsc b{color:var(--ink)}
+.ck .dts{display:flex;gap:2px;justify-content:center;margin-top:2px}
+.ck .dts span{width:6px;height:6px;border-radius:50%}
+.mx2{display:grid;gap:5px;height:104px}
+.mx2 .h{font-size:11.5px;font-weight:700;color:var(--ink2);text-align:center;align-self:end}
+.mx2 .rl{display:flex;flex-direction:column;justify-content:center;padding:0 9px;border-radius:10px;background:var(--soft);min-width:0}
+.mx2 .rl b{font-size:12.5px;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden}
+.mx2 .rl b i{width:10px;height:10px;border-radius:50%;flex:none}
+.mx2 .rl small{font-size:10px;color:var(--ink2);line-height:1.25;display:block}
+.mx2 .rl small.s2{color:var(--mute)}
+.mc{border-radius:10px;background:var(--cb);border:1.5px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;position:relative;overflow:hidden;padding:2px;transition:transform .08s}
+.mc:active{transform:scale(.96)}
+.mc .v{font-size:17px;font-weight:800;line-height:1}
+.mc .v small{font-size:10.5px;color:var(--ink2);font-weight:600}
+.mc .bar{width:72%;height:5px;background:rgba(255,255,255,.95)}
+.mc .bar i{background:var(--cf)}
+.mc .w{font-size:9.5px;color:var(--ink2)}
+.mc.full{background:#e8f6f0}.mc.full .bar i{background:#4fb699}
+.mc.full:after{content:"✓";position:absolute;top:3px;right:6px;font-size:11px;color:var(--ok);font-weight:800}
+.mc.empty{opacity:.5}
+.mc.flash{animation:fl2 .6s}.mc.shake{animation:sh .35s}
+@keyframes fl2{0%{border-color:var(--cf);box-shadow:0 0 0 4px rgba(91,107,224,.22)}100%{box-shadow:0 0 0 0 transparent}}
+.mx2 .na{border-radius:10px;border:1.5px dashed #eceef3}
+.ctype{font-size:10.5px}
+.wsbar{display:grid;grid-template-columns:auto 1fr 40px;gap:8px;align-items:center;font-size:11px;color:var(--ink2)}
+.wsbar i.d{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px}
+.wsbar .bar{height:6px}
+
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="device" id="dev">
+    <header class="hdr">
+      <div class="logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></div>
+      <div class="brand"><b>Packing Line</b><small id="ctx">Operator · Line 3</small></div>
+      <div class="sp"></div>
+      <div class="demo">Demo peran
+        <div class="seg" id="roleSeg">
+          <button data-r="op" class="on">Operator</button><button data-r="ld">Leader</button><button data-r="mg">Manager</button>
+        </div>
+      </div>
+      <div class="clock"><b class="num" id="clk">10:04</b><small>Kamis, 10 Des 2026</small></div>
+      <div class="ava"><i id="avI">OP</i><div><b id="avN">Operator</b><small id="avR">Line 3</small></div></div>
+    </header>
+    <main class="main" id="main"></main>
+    <div class="ov" id="ov"><div class="mdl" id="mdl"></div></div>
+    <div class="toast" id="toast"></div>
+    <div class="pop" id="pop"></div>
+  </div>
+</div>
+
+<script>
+/* ================= UTIL ================= */
+let seed = 11;
+const rnd = () => (seed = (seed * 16807) % 2147483647, (seed - 1) / 2147483646);
+const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+const $ = s => document.querySelector(s);
+const fmt = n => Number(n).toLocaleString('id-ID');
+const pad = n => String(n).padStart(2, '0');
+const hm = t => { const d = new Date(t); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const dm = t => { const d = new Date(t); return pad(d.getDate()) + '/' + pad(d.getMonth() + 1); };
+const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const sum = (a, f) => a.reduce((x, y) => x + f(y), 0);
+
+/* ================= DATA DUMMY =================
+   PO -> 1 packing list -> banyak karton.
+   1 PO bisa punya beberapa worksheet (WS = style + color).
+   1 karton bisa campur WS / color / size (slot = WS + size + target). */
+const RAT = {
+  A: { S: 4, M: 8, L: 8, XL: 6, XXL: 4 }, B: { S: 5, M: 7, L: 7, XL: 5 }, P: { 28: 3, 30: 5, 32: 5, 34: 3 },
+  J: { 26: 1, 27: 2, 28: 3, 29: 3, 30: 4, 31: 3, 32: 3, 33: 2, 34: 2, 36: 1 }, K: { 2: 2, 4: 2, 6: 3, 8: 3, 10: 3, 12: 3, 14: 2, 16: 2 },
+};
+const CHEX = { Navy: '#5b6be0', Maroon: '#c0607a', White: '#a9b1bf', Khaki: '#d4a65a', Black: '#4a5163', Grey: '#8f98a8', 'Red Check': '#e07a6a', Indigo: '#5a7bd6', 'Light Blue': '#5fa9e3', Pink: '#ea8fb2', Olive: '#8fa95a' };
+const POS_DEF = [
+  ['4501223', 'Northwind', 40, 4, 'A', [['2612-018', 'NW-PL-301', 'Polo Pique SS', 'Navy', 'NVY'], ['2612-019', 'NW-PL-301', 'Polo Pique SS', 'Maroon', 'MRN']]],
+  ['4501230', 'Northwind', 36, 4, 'B', [['2612-021', 'NW-SH-118', 'Kemeja Oxford LS', 'White', 'WHT']]],
+  ['4501241', 'Bluebay', 42, 4, 'P', [['2612-024', 'BB-CH-220', 'Chino Slim', 'Khaki', 'KHK'], ['2612-025', 'BB-CH-220', 'Chino Slim', 'Black', 'BLK']]],
+  ['4501247', 'Bluebay', 30, 5, 'A', [['2612-027', 'BB-TS-105', 'Kaos Basic Tee', 'Black', 'BLK'], ['2612-028', 'BB-TS-105', 'Kaos Basic Tee', 'White', 'WHT']]],
+  ['4501252', 'Northwind', 24, 6, 'B', [['2612-030', 'NW-HD-410', 'Hoodie Fleece', 'Grey', 'GRY']]],
+  ['4501263', 'Harbor', 24, 8, 'B', [['2612-033', 'HB-SH-552', 'Kemeja Flanel', 'Red Check', 'RCK']]],
+  ['4501270', 'Harbor', 36, 8, 'J', [['2612-036', 'HB-DN-760', 'Jeans Regular', 'Indigo', 'IND']]],
+  ['4501276', 'Bluebay', 30, 9, 'K', [['2612-039', 'BB-KD-090', 'Kaos Anak', 'White', 'WHT']]],
+  ['4501281', 'Northwind', 24, 10, 'B', [['2612-041', 'NW-SH-118', 'Kemeja Oxford LS', 'Light Blue', 'LBL'], ['2612-042', 'NW-SH-118', 'Kemeja Oxford LS', 'Pink', 'PNK']]],
+  ['4501290', 'Harbor', 28, 9, 'P', [['2612-044', 'HB-JG-330', 'Jogger Pants', 'Olive', 'OLV']]],
+];
+const DEST = { '4501223': 'Jepang · Tokyo', '4501230': 'USA · Los Angeles', '4501241': 'Jerman · Hamburg', '4501247': 'Australia · Sydney', '4501252': 'Jepang · Osaka', '4501263': 'Kanada · Vancouver', '4501270': 'USA · New York', '4501276': 'Korea · Busan', '4501281': 'Belanda · Rotterdam', '4501290': 'Singapura' };
+const SHIP = { '4501223': '2026-12-14', '4501230': '2026-12-12', '4501241': '2026-12-11', '4501247': '2026-12-16', '4501252': '2026-12-19', '4501263': '2026-12-13', '4501270': '2026-12-22', '4501276': '2026-12-18', '4501281': '2026-12-15', '4501290': '2026-12-27' };
+const shipDays = po => Math.round((new Date(SHIP[po] + 'T00:00') - new Date(2026, 11, 10)) / 86400000);
+const shipLbl = po => { const d = new Date(SHIP[po] + 'T00:00'); return ['Min','Sen','Sel','Rab','Kam','Jum','Sab'][d.getDay()] + ', ' + d.getDate() + ' ' + ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][d.getMonth()]; };
+const DOTS = ['#7c8cf0', '#4fb0d4', '#e0a54a', '#5fbf9c', '#e98a9a', '#a58ae0', '#e3846c', '#6a8fd6', '#d9a23f', '#8dbb62'];
+const WSM = {}, PLS = [], PLM = {};
+POS_DEF.forEach((d, i) => {
+  const ratio = RAT[d[4]], sz = Object.keys(ratio), per = sum(sz, s => ratio[s]);
+  const pl = { id: 'PL-0' + (31 + i), po: d[0], dest: DEST[d[0]], buyer: d[1], n: d[2], start: d[3], sz, dot: DOTS[i], ws: [], c: [] };
+  d[5].forEach(w => { WSM[w[0]] = { id: w[0], ws: w[0], sc: w[1], style: w[2], color: w[3], cc: w[4], po: d[0], pl: pl.id, sz, hex: CHEX[w[3]] }; pl.ws.push(w[0]); });
+  for (let k = 0; k < pl.n; k++) {
+    const slots = [], add = (w, f) => sz.forEach(s => { const q = f(ratio[s]); if (q > 0) slots.push({ w, s, t: q, f: 0 }); });
+    let type;
+    if (pl.ws.length === 1) {
+      if (k >= pl.n - 2) { const s = sz[Math.floor(sz.length / 2) - (pl.n - 1 - k)]; slots.push({ w: pl.ws[0], s, t: per, f: 0 }); type = 'Solid size ' + s; }
+      else { add(pl.ws[0], q => q); type = 'Ratio'; }
+    } else {
+      const m = k % 3;
+      if (m === 0) { add(pl.ws[0], q => Math.ceil(q / 2)); add(pl.ws[1], q => Math.floor(q / 2)); type = 'Mix 2 color'; }
+      else { add(pl.ws[m - 1], q => q); type = 'Ratio ' + WSM[pl.ws[m - 1]].color; }
+    }
+    pl.c.push({ n: k + 1, slots, by: {}, type });
+  }
+  pl.tot = sum(pl.c, c => ctot(c));
+  PLS.push(pl); PLM[pl.id] = pl;
+});
+function ctot(c) { return sum(c.slots, x => x.t); }
+function csum(c) { return sum(c.slots, x => x.f); }
+function cfull(c) { return c.slots.every(x => x.f >= x.t); }
+const cws = c => [...new Set(c.slots.map(x => x.w))];
+const packed = (pl, w, s) => sum(PLM[pl].c, c => sum(c.slots.filter(x => (!w || x.w === w) && (!s || x.s === s)), x => x.f));
+const need = (pl, w, s) => sum(PLM[pl].c, c => sum(c.slots.filter(x => (!w || x.w === w) && (!s || x.s === s)), x => x.t));
+const nfull = pl => PLM[pl].c.filter(cfull).length;
+const wsLbl = w => { const x = WSM[w]; return `WS ${x.ws} · ${x.sc} · ${x.color}`; };
+
+const LINES = [
+  { id: 'Line 1', op: 'Dewi A.' }, { id: 'Line 2', op: 'Rahma S.' }, { id: 'Line 3', op: 'Sari W.' },
+  { id: 'Line 4', op: 'Wulan P.' }, { id: 'Line 5', op: 'Anis K.' }, { id: 'Line 6', op: 'Fitri N.' },
+];
+const OPN = Object.fromEntries(LINES.map(l => [l.id, l.op]));
+const LCOL = { 'Line 1': '#8391ee', 'Line 2': '#6cc4ad', 'Line 3': '#f0b762', 'Line 4': '#ea8f9a', 'Line 5': '#72b4e2', 'Line 6': '#ab8fe2' };
+const LPO = { 'Line 1': [0, 5, 3], 'Line 2': [0, 1, 8], 'Line 3': [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], 'Line 4': [1, 9, 6], 'Line 5': [2, 7, 4], 'Line 6': [2, 7, 3] };
+const LPL = Object.fromEntries(Object.entries(LPO).map(([l, a]) => [l, a.map(i => PLS[i].id)]));
+const W = {};
+LINES.forEach(l => W[l.id] = {});
+function wv(l, w, s) {
+  const a = W[l][w] || (W[l][w] = Object.fromEntries(WSM[w].sz.map(z => [z, { awal: 0, rcv: 0, inp: 0, undo: 0, out: 0, in: 0, pout: 0, pin: 0 }])));
+  return a[s];
+}
+const RCVP = [];
+Object.entries(LPO).forEach(([l, arr]) => arr.forEach(i => {
+  const pl = PLS[i], cnt = Object.values(LPO).filter(a => a.includes(i)).length, sh = (l === 'Line 3' ? .7 : 1.15) / cnt;
+  pl.ws.forEach(w => pl.sz.forEach(s => { const full = Math.round(need(pl.id, w, s) * sh), a = Math.round(full * .45); wv(l, w, s).awal = a; RCVP.push({ l, w, s, pl: pl.id, left: full - a }); }));
+}));
+const sal = (l, w, s) => { if (!W[l][w]) return 0; const x = wv(l, w, s); return x.awal + x.rcv - x.inp + x.undo - x.out + x.in - x.pout + x.pin; };
+const salWS = (l, w) => W[l][w] ? sum(WSM[w].sz, s => sal(l, w, s)) : 0;
+const salPL = (l, pl) => sum(PLM[pl].ws, w => salWS(l, w));
+const salLine = l => sum(Object.keys(W[l]), w => salWS(l, w));
+const linePLs = l => PLS.filter(p => p.ws.some(w => W[l][w])).map(p => p.id);
+
+let TX = [], TXID = 1;
+function addScan(line, pl, ci, si, q, t, user) {
+  const c = PLM[pl].c[ci], x = c.slots[si];
+  x.f += q; c.by[line] = (c.by[line] || 0) + q; wv(line, x.w, x.s).inp += q;
+  const tx = { id: TXID++, t, type: 'scan', line, user, pl, w: x.w, ctn: c.n, size: x.s, qty: q };
+  TX.push(tx); return tx;
+}
+function undoTx(tx, user, t, why) {
+  tx.undone = t;
+  const c = PLM[tx.pl].c[tx.ctn - 1], x = c.slots.find(y => y.w === tx.w && y.s === tx.size);
+  x.f -= tx.qty; c.by[tx.line] -= tx.qty; wv(tx.line, tx.w, tx.size).undo += tx.qty;
+  TX.push({ id: TXID++, t, type: 'undo', line: tx.line, user, pl: tx.pl, w: tx.w, ctn: tx.ctn, size: tx.size, qty: tx.qty, ref: tx.id, note: why });
+}
+function doSwPO(line, w1, w2, s, q, user, t, why) {
+  wv(line, w1, s).pout += q; wv(line, w2, s).pin += q;
+  TX.push({ id: TXID++, t, type: 'swpo', line, user, pl: WSM[w1].pl, w: w1, w2, size: s, qty: q, note: why });
+}
+function doSwitch(from, to, w, s, q, user, t, why) {
+  wv(from, w, s).out += q; wv(to, w, s).in += q;
+  TX.push({ id: TXID++, t, type: 'switch', line: from, to, user, pl: WSM[w].pl, w, size: s, qty: q, note: why });
+}
+function doTransfer(pl, n1, n2, w, s, q, user, t, why) {
+  const p = PLM[pl], a = p.c[n1 - 1].slots.find(x => x.w === w && x.s === s), b = p.c[n2 - 1].slots.find(x => x.w === w && x.s === s);
+  a.f -= q; b.f += q;
+  TX.push({ id: TXID++, t, type: 'transfer', line: '', user, pl, w, ctn: n1, ctn2: n2, size: s, qty: q, note: why });
+}
+function fillBatch(line, pl, qty, t, user) {
+  const p = PLM[pl], agg = {};
+  for (let k = 0; k < qty; k++) {
+    let open = 0, hit = false;
+    for (let ci = 0; ci < p.n && open < 4; ci++) {
+      const c = p.c[ci]; if (cfull(c)) continue; open++;
+      const si = c.slots.findIndex(x => x.f < x.t && sal(line, x.w, x.s) > 0);
+      if (si < 0) continue;
+      const key = ci + '|' + si, x = c.slots[si];
+      if (agg[key]) { agg[key].qty++; x.f++; c.by[line] = (c.by[line] || 0) + 1; wv(line, x.w, x.s).inp++; }
+      else agg[key] = addScan(line, pl, ci, si, 1, t + k * 10000, user);
+      hit = true; break;
+    }
+    if (!hit) break;
+  }
+}
+const D = (d, h, m) => new Date(2026, 11, d, h, m || 0).getTime();
+const NOW0 = D(10, 10, 4), BOOT = Date.now();
+const now = () => NOW0 + (Date.now() - BOOT);
+const TODAY = D(10, 0);
+const NOIN = ['4501270', '4501290'];
+(function history() {
+  for (let d = 4; d <= 10; d++) {
+    RCVP.forEach(r => { if (r.left <= 0 || PLM[r.pl].start > d) return; const q = d === 10 ? r.left : Math.round(r.left / (11 - d)); if (q <= 0) return; r.left -= q; wv(r.l, r.w, r.s).rcv += q; TX.push({ id: TXID++, t: D(d, 6, 45), type: 'rcv', line: r.l, pl: r.pl, w: r.w, size: r.s, qty: q }); });
+    const hrs = d === 10 ? [7, 8, 9, 10] : [7, 8, 9, 10, 11, 13, 14, 15, 16];
+    hrs.forEach((h, hi) => LINES.forEach((L, li) => {
+      const pls = LPL[L.id].filter(id => PLM[id].start <= d && !(d === 10 && NOIN.includes(PLM[id].po)));
+      if (!pls.length) return;
+      const pl = pls[(hi + d + li) % pls.length];
+      if (d === 10 && h === 10) { if (L.id !== 'Line 4') fillBatch(L.id, pl, ri(3, 6), D(d, h, ri(0, 2)), L.op); return; }
+      fillBatch(L.id, pl, ri(8, 15), D(d, h, ri(0, 25)), L.op);
+    }));
+    const scans = TX.filter(x => x.type === 'scan' && !x.undone && x.t >= D(d, 0) && x.t < D(d + 1, 0) && x.qty <= 3);
+    for (let k = 0; k < 2 && scans.length; k++) {
+      const x = scans.splice(ri(0, scans.length - 1), 1)[0];
+      undoTx(x, 'Budi H.', x.t + ri(3, 20) * 60000, ['Salah size', 'Double scan', 'Salah karton'][ri(0, 2)]);
+    }
+    if (d < 10) {
+      const sw = [['Line 1', 'Line 3', '2612-018'], ['Line 4', 'Line 3', '2612-021'], ['Line 2', 'Line 1', '2612-018'], ['Line 6', 'Line 5', '2612-024']][d % 4];
+      const s = WSM[sw[2]].sz[ri(0, WSM[sw[2]].sz.length - 1)], q = Math.min(ri(6, 16), sal(sw[0], sw[2], s));
+      if (q > 0) doSwitch(sw[0], sw[1], sw[2], s, q, 'Budi H.', D(d, 12, ri(0, 40)), '');
+    }
+    if (d === 7 || d === 9) {
+      const s = ['M', 'L'][d % 2], q = Math.min(ri(5, 10), sal('Line 3', '2612-021', s));
+      if (q > 0) doSwPO('Line 3', '2612-021', '2612-041', s, q, 'Budi H.', D(d, 13, ri(5, 40)), '');
+    }
+  }
+})();
+
+/* ================= STATE ================= */
+let ROLE = 'op';
+const OP = { line: 'Line 3', pl: 'PL-031', ci: null, cf: 'open' };
+const LD = { line: 'Line 3', tab: 'undo', sel: new Set(), why: 'Salah size', sw: null, tr: null };
+const MG = { tab: 'sum', from: '2026-12-04', to: '2026-12-10', line: '', pl: '', type: '', q: '' };
+const USERS = { op: ['OP', 'Operator', 'Line 3'], ld: ['LD', 'Leader', 'Packing line'], mg: ['MG', 'Manager', 'Produksi'] };
+
+/* ================= UI UMUM ================= */
+function toast(msg) { const t = $('#toast'); t.innerHTML = msg; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 2400); }
+function pop(k, title, sub, qty, qsub, ms) {
+  const p = $('#pop');
+  p.className = 'pop ' + k;
+  p.innerHTML = `<span class="pi">${k === 'ok' ? '✓' : k === 'bad' ? '!' : '★'}</span><div class="pt"><b>${title}</b><small>${sub}</small></div>${qty != null ? `<div class="pq"><b class="num">${qty}</b><small>${qsub || ''}</small></div>` : ''}`;
+  void p.offsetWidth; p.classList.add('on');
+  clearTimeout(p._t); p._t = setTimeout(() => p.classList.remove('on'), ms || (k === 'bad' ? 3500 : 2200));
+}
+function modal(title, sub, body, w) {
+  $('#mdl').style.maxWidth = (w || 780) + 'px';
+  $('#mdl').innerHTML = `<div class="mh"><div><b>${title}</b><small>${sub || ''}</small></div><button class="x" onclick="closeM()">×</button></div><div class="mb">${body}</div>`;
+  $('#ov').classList.remove('on'); void $('#ov').offsetWidth; $('#ov').classList.add('on');
+}
+function closeM() { $('#ov').classList.remove('on'); if (ROLE === 'op') focusScan(); }
+$('#ov').addEventListener('click', e => { if (e.target.id === 'ov') closeM(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeM(); });
+const ICO = {
+  box: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>',
+  in: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>',
+  layer: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>',
+  chart: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>',
+  scan: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5b6be0" stroke-width="2" stroke-linecap="round"><path d="M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3M7 8v8M10 8v8M13 8v8M17 8v8"/></svg>',
+};
+const dot = (hex, sz) => `<i style="display:inline-block;width:${sz || 9}px;height:${sz || 9}px;border-radius:50%;background:${hex};flex:none"></i>`;
+const typB = t => ({ rcv: '<span class="pill p-ok typ">WIP masuk</span>', scan: '<span class="pill p-pri typ">Input</span>', undo: '<span class="pill p-bad typ">Undo</span>', switch: '<span class="pill p-vio typ">Transfer WIP</span>', swpo: '<span class="pill p-sky typ">Switch PO</span>', transfer: '<span class="pill p-mute typ">Transfer</span>' })[t];
+
+/* ================= OPERATOR ================= */
+function opOpen() { return PLM[OP.pl].c.map((c, i) => i).filter(i => !cfull(PLM[OP.pl].c[i])); }
+const canFill = c => c.slots.some(x => x.f < x.t && sal(OP.line, x.w, x.s) > 0);
+function opAuto() {
+  const p = PLM[OP.pl], open = opOpen();
+  if (OP.ci != null && !cfull(p.c[OP.ci])) return;
+  OP.ci = open.find(i => csum(p.c[i]) > 0 && canFill(p.c[i])) ?? open.find(i => canFill(p.c[i])) ?? open[0] ?? null;
+}
+function buildOp() {
+  $('#main').innerHTML = `<div class="op">
+    <section class="card polist"><div class="hd"><span class="ttl">PO di ${OP.line}</span><span class="pill p-pri" id="poCnt"></span></div>
+      <label class="csearch posrc" style="--c:var(--pri)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="poQ" placeholder="Cari PO / WS…" autocomplete="off" oninput="OP.pq=this.value;renderOp()"></label>
+      <div class="hd2"><span>PO · worksheet</span><span>Saldo WIP</span></div><div class="pos" id="opPO"></div></section>
+    <section class="opC">
+      <div class="stats" id="opT"></div>
+      <div class="scanrow"><label class="scanbox">${ICO.scan}<input id="scanIn" placeholder="Scan barcode pcs…" autocomplete="off" spellcheck="false"><span class="hint" id="hint"></span><button class="btn sm" onclick="opSim()" title="Simulasi scan untuk demo">Simulasi</button></label></div>
+      <div class="card ctns" id="opCT"><div class="hd"><span class="dot"></span><div style="min-width:0;flex:1" id="ctTitle"></div>
+        <label class="csearch"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="ctnQ" placeholder="Cari no karton" inputmode="numeric" autocomplete="off"></label>
+        <div class="fseg" id="ctSeg" style="margin-left:0"></div></div><div class="wsl" id="ctWs"></div><div class="cgr"></div></div>
+      <div class="card act"><div class="ah" id="opCH"></div><div class="mx2" id="opMX"></div></div>
+    </section></div>`;
+  $('#ctnQ').addEventListener('input', e => { OP.q = e.target.value; renderOp(); });
+  $('#ctnQ').addEventListener('keydown', e => { if (e.key === 'Enter') { const n = parseInt(OP.q), p = PLM[OP.pl]; if (n >= 1 && n <= p.n) { OP.q = ''; e.target.value = ''; opCk(n - 1); } } if (e.key === 'Escape') { OP.q = ''; e.target.value = ''; renderOp(); focusScan(); } });
+  $('#scanIn').addEventListener('keydown', e => { if (e.key === 'Enter') { opBarcode(e.target.value.trim()); e.target.value = ''; } });
+  renderOp(); focusScan();
+}
+function focusScan() { const i = $('#scanIn'); if (i && !$('#ov').classList.contains('on')) i.focus({ preventScroll: true }); }
+function renderOp() {
+  if (ROLE !== 'op') return;
+  opAuto();
+  const L = OP.line, p = PLM[OP.pl], root = $('.op');
+  root.style.setProperty('--c', p.dot); root.style.setProperty('--cs', p.dot + '24');
+  // daftar PO
+  const pq = (OP.pq || '').trim().toLowerCase(), all = linePLs(L), sc = $('#opPO').scrollTop;
+  const pls = all.filter(pl => !pq || [PLM[pl].po, ...PLM[pl].ws.flatMap(w => [w, WSM[w].color, WSM[w].sc, WSM[w].style])].join(' ').toLowerCase().includes(pq));
+  $('#poCnt').textContent = (pq ? pls.length + '/' : '') + all.length + ' PO';
+  $('#opPO').innerHTML = (pls.map(pl => {
+    const q = PLM[pl], sl = salPL(L, pl), pc = pct(packed(pl), q.tot), ws = q.ws.map(w => WSM[w]);
+    const sub = ws.length > 1 ? `${ws.length} WS · ${ws.map(x => x.color).join(', ')}` : `WS ${ws[0].ws} · ${ws[0].color}`;
+    return `<button class="po ${pl === OP.pl ? 'on' : ''} ${sl <= 0 ? 'zero' : ''}" style="--pc:${q.dot};--pcs:${q.dot}22" onclick="opPick('${pl}')">
+      <div class="r"><b>PO ${q.po}</b><b class="num">${fmt(sl)}</b></div>
+      <div class="r"><small>${sub}</small><small class="num">${pc}%</small></div><i style="width:calc(${pc}% - 4px)"></i></button>`;
+  }).join('') || '<div class="empty-st" style="padding:16px 4px">PO tidak ditemukan</div>');
+  $('#opPO').scrollTop = sc;
+  // stat
+  const st = opStats();
+  $('#opT').innerHTML = [
+    ['in', `Input ${L} hari ini`, st.pcs, `pcs · ke ${st.ctn} karton <em style="font-style:normal;color:var(--ok)">(${st.ctnFull} full)</em>`, '#eef0fd', '#5b6be0', ICO.box],
+    ['wip', 'Saldo WIP', fmt(salLine(L)), 'pcs', '#fdf2e3', '#c98625', ICO.layer],
+    ['prog', 'Progress PO', pct(packed(OP.pl), p.tot) + '%', '', '#e8f2fa', '#3d8fcb', ICO.chart],
+  ].map(([k, l, v, u, bg, fg, ic]) => `<button class="st" style="--bgc:${bg};--fgc:${fg}" onclick="opModal('${k}')"><span class="ti">${ic}</span><div><small>${l}</small><b class="num">${v} <span>${u}</span></b></div><span class="go">›</span></button>`).join('');
+  const w0 = WSM[p.ws[0]];
+  $('#hint').textContent = `contoh: ${p.po}-${w0.cc}-${p.sz[1]}`;
+  // grid karton
+  const nf = nfull(OP.pl), multi = p.ws.length > 1, q = (OP.q || '').replace(/\D/g, '');
+  const list = p.c.filter(c => q ? String(c.n).includes(q) : (OP.cf === 'all' || (OP.cf === 'full') === cfull(c)));
+  const gs = $('.cgr').scrollTop;
+  $('#ctTitle').innerHTML = `<b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${p.id}">PO ${p.po} <span style="font-weight:500;color:var(--mute);font-size:12px">· ✈ ${p.dest}</span></b>`;
+  $('#ctSeg').innerHTML = [['open', 'Belum full', p.n - nf], ['full', 'Full', nf], ['all', 'Semua', p.n]].map(([k, l, n]) => `<button class="${OP.cf === k && !q ? 'on' : ''}" onclick="OP.cf='${k}';OP.q='';$('#ctnQ').value='';renderOp()">${l}<span class="num">${n}</span></button>`).join('');
+  $('#ctWs').innerHTML = p.ws.map(w => { const x = WSM[w]; return `<span class="wsc">${dot(x.hex)}<b>WS ${x.ws}</b>${x.sc} ${x.style} · ${x.color}</span>`; }).join('');
+  $('.cgr').innerHTML = list.map(c => {
+      const t = csum(c), T = ctot(c), f = cfull(c), i = c.n - 1;
+      const dts = multi ? `<span class="dts">${cws(c).map(w => `<span style="background:${WSM[w].hex}"></span>`).join('')}</span>` : '';
+      return `<button class="ck ${f ? 'full' : t ? 'part' : ''} ${i === OP.ci ? 'on' : ''}" onclick="opCk(${i})" title="${c.type}">#${c.n}<small>${f ? '✓ full' : t ? t + '/' + T : 'kosong'}</small>${dts}${!f && t ? `<i style="width:${pct(t, T)}%"></i>` : ''}</button>`;
+    }).join('') || `<div class="empty-st" style="grid-column:1/-1">${q ? `Karton #${q} tidak ada di PO ini` : OP.cf === 'full' ? 'Belum ada karton full' : 'Semua karton sudah full 🎉'}</div>`;
+  $('.cgr').scrollTop = gs;
+  // karton aktif
+  const c = OP.ci != null ? p.c[OP.ci] : null;
+  if (!c) { $('#opCH').innerHTML = '<div class="empty-st" style="padding:8px;flex:1">Semua karton PO ini sudah full 🎉</div>'; $('#opMX').innerHTML = ''; return; }
+  const open = opOpen(), k = open.indexOf(OP.ci), tot = csum(c), T = ctot(c);
+  const by = Object.entries(c.by).filter(([, v]) => v > 0).map(([l, v]) => `${l === L ? '<b>' + l + '</b>' : l} (${v})`).join(' · ');
+  $('#opCH').innerHTML = `
+    <button class="navb" onclick="opNav(-1)" ${k <= 0 ? 'disabled' : ''}>‹</button>
+    <div class="an"><small>Karton aktif</small><b class="num">#${c.n}<span> / ${p.n}</span></b></div>
+    <button class="navb" onclick="opNav(1)" ${k >= open.length - 1 ? 'disabled' : ''}>›</button>
+    <div class="ctnfill"><div class="top"><span><span class="pill p-pri ctype">${c.type}</span> &nbsp;ketuk kotak untuk +1</span><span><b class="num">${tot}</b> / ${T} pcs</span></div>
+      <div class="bar"><i style="width:${pct(tot, T)}%"></i></div>
+      <div class="by">Diisi oleh: ${by || 'belum ada'}</div></div>`;
+  const rows = cws(c), cols = p.sz.filter(s => c.slots.some(x => x.s === s));
+  const mx = $('#opMX');
+  mx.style.gridTemplateColumns = `${cols.length > 8 ? 150 : 170}px repeat(${cols.length},1fr)`;
+  mx.style.gridTemplateRows = `16px repeat(${rows.length},1fr)`; mx.style.height = (rows.length > 1 ? 16 + rows.length * 60 + rows.length * 5 : 104) + 'px';
+  mx.innerHTML = '<span></span>' + cols.map(s => `<span class="h">${s}</span>`).join('') + rows.map(w => {
+    const x = WSM[w];
+    return `<div class="rl"><b>${dot(x.hex, 10)}${x.color}</b><small><b style="display:inline;font-size:10px">WS ${x.ws}</b> · ${x.sc}</small><small class="s2">${x.style}</small></div>` + cols.map(s => {
+      const si = c.slots.findIndex(y => y.w === w && y.s === s);
+      if (si < 0) return '<span class="na"></span>';
+      const y = c.slots[si], wip = sal(L, w, s), full = y.f >= y.t;
+      return `<button class="mc ${full ? 'full' : ''} ${!full && wip <= 0 ? 'empty' : ''}" id="mc-${si}" style="--cb:${x.hex}1f;--cf:${x.hex}" onclick="opTap(${si})">
+        <span class="v num">${y.f}<small>/${y.t}</small></span><span class="bar"><i style="width:${pct(y.f, y.t)}%"></i></span><span class="w">WIP <b class="num">${fmt(wip)}</b></span></button>`;
+    }).join('');
+  }).join('');
+}
+function opStats() {
+  const my = TX.filter(x => x.type === 'scan' && x.line === OP.line && x.t >= TODAY && !x.undone);
+  const pcs = sum(my, x => x.qty), hr = sum(my.filter(x => x.t >= now() - 3600000), x => x.qty);
+  const keys = [...new Set(my.map(x => x.pl + '|' + x.ctn))];
+  const ctnFull = keys.filter(k => { const [pl, n] = k.split('|'); return cfull(PLM[pl].c[n - 1]); }).length;
+  return { my, pcs, hr, ctn: keys.length, ctnFull, keys };
+}
+function opPick(pl) { OP.pl = pl; OP.ci = null; OP.cf = 'open'; OP.q = ''; if ($('#ctnQ')) $('#ctnQ').value = ''; renderOp(); const g = $('.cgr'); if (g) g.scrollTop = 0; focusScan(); }
+function opNav(d) { const o = opOpen(), k = o.indexOf(OP.ci); if (o[k + d] != null) OP.ci = o[k + d]; renderOp(); focusScan(); }
+function opCk(i) {
+  const c = PLM[OP.pl].c[i];
+  if (cfull(c)) return ctnModal(OP.pl, i);
+  OP.ci = i; renderOp(); focusScan();
+}
+function ctnTable(p, c) {
+  const rows = cws(c), cols = p.sz.filter(s => c.slots.some(x => x.s === s));
+  return `<table class="tbl mx"><thead><tr><th>WS · color</th>${cols.map(s => `<th>${s}</th>`).join('')}<th>Total</th></tr></thead><tbody>
+    ${rows.map(w => { const sl = c.slots.filter(x => x.w === w); return `<tr><td style="white-space:nowrap">${dot(WSM[w].hex)} <b>${WSM[w].color}</b> <small style="color:var(--mute)">WS ${w}</small></td>${cols.map(s => { const y = sl.find(x => x.s === s); return `<td class="num">${y ? `<b style="color:${y.f >= y.t ? 'var(--ok)' : 'var(--ink)'}">${y.f}</b><span style="color:var(--mute)">/${y.t}</span>` : '<span style="color:#d0d4dc">·</span>'}</td>`; }).join('')}<td class="num"><b>${sum(sl, x => x.f)}</b>/${sum(sl, x => x.t)}</td></tr>`; }).join('')}</tbody></table>`;
+}
+function ctnModal(pl, i, fl) {
+  const p = PLM[pl], c = p.c[i], f = cfull(c), cols = p.sz.filter(s => c.slots.some(x => x.s === s)), rows = cws(c);
+  const tx = TX.filter(x => x.pl === pl && (x.ctn === c.n || x.ctn2 === c.n)).sort((a, b) => b.t - a.t);
+  const sc = tx.filter(x => x.type === 'scan' && !x.undone);
+  const lines = [...new Set(sc.map(x => x.line))].sort();
+  const q = (l, w, s) => sum(sc.filter(x => (!l || x.line === l) && (!w || x.w === w) && (!s || x.size === s)), x => x.qty);
+  const chip = (k, lbl, v) => `<button class="cfl ${(fl || '') === k ? 'on' : ''}" onclick="ctnModal('${pl}',${i},'${k}')"><b class="num">${v}</b>${lbl}</button>`;
+  const head = `<tr><th>${fl ? 'Color' : 'Line · color'}</th>${cols.map(s => `<th>${s}</th>`).join('')}<th>Total</th></tr>`;
+  const cell = v => `<td class="num">${v ? `<b>${v}</b>` : '<span style="color:#d0d4dc">·</span>'}</td>`;
+  const colRow = (l, w) => `<td style="white-space:nowrap">${dot(WSM[w].hex)} <b>${WSM[w].color}</b> <small style="color:var(--mute)">WS ${w}</small></td>${cols.map(s => cell(q(l, w, s))).join('')}<td class="num t">${q(l, w)}</td>`;
+  const body = fl
+    ? rows.map(w => `<tr>${colRow(fl, w)}</tr>`).join('') + `<tr class="sub"><td>Total ${fl}</td>${cols.map(s => `<td class="num">${q(fl, null, s)}</td>`).join('')}<td class="num t">${q(fl)}</td></tr>`
+    : lines.map(l => rows.filter(w => q(l, w)).map((w, k, arr) => `<tr>${colRow(l, w).replace('<td style="white-space:nowrap">', `<td style="white-space:nowrap">${k === 0 ? `<span class="pill" style="background:${LCOL[l]}26;color:var(--ink);margin-right:6px">${l}</span>` : '<span style="display:inline-block;width:52px;margin-right:6px"></span>'}`)}</tr>`).join('') + `<tr class="sub"><td>Total ${l}</td>${cols.map(s => `<td class="num">${q(l, null, s)}</td>`).join('')}<td class="num t">${q(l)}</td></tr>`).join('');
+  modal(`Karton #${c.n} · ${f ? 'Full' : 'Belum full'}`, `PO ${p.po} · ✈ ${p.dest} · ${c.type}`,
+    `<div class="ttl" style="margin-bottom:6px">Isi karton vs target</div>${ctnTable(p, c)}
+    <div class="ifl" style="margin-top:14px"><span class="ttl">Input per line</span><div style="display:flex;gap:6px;flex-wrap:wrap">${chip('', 'Semua line', csum(c))}${lines.map(l => chip(l, l, q(l))).join('')}</div></div>
+    <table class="wtb ctb"><colgroup><col style="width:${fl ? 210 : 270}px">${cols.map(() => '<col>').join('')}<col style="width:64px"></colgroup><thead>${head}</thead><tbody>${body || `<tr><td colspan="${cols.length + 2}" class="empty-st">Belum ada input</td></tr>`}
+    ${!fl && lines.length > 1 ? `<tr class="sub gt"><td>Total semua line</td>${cols.map(s => `<td class="num">${q(null, null, s)}</td>`).join('')}<td class="num t">${q()}</td></tr>` : ''}</tbody></table>
+    <div class="ttl" style="margin:14px 0 6px">Riwayat${fl ? ' ' + fl : ''}</div>
+    <table class="tbl"><thead><tr><th>Waktu</th><th>Jenis</th><th>Line</th><th>WS · color</th><th>Size</th><th class="r">Qty</th></tr></thead><tbody>
+    ${tx.filter(x => !fl || x.line === fl).slice(0, 40).map(x => `<tr class="${x.undone ? 'x' : ''}"><td class="num">${dm(x.t)} ${hm(x.t)}</td><td class="nx">${typB(x.type)}</td><td>${x.line}</td><td>${dot(WSM[x.w].hex, 8)} ${WSM[x.w].color} <small style="color:var(--mute)">${x.w}</small></td><td><b>${x.size}</b></td><td class="r num">${x.qty}</td></tr>`).join('')}</tbody></table>`, 760);
+}
+function flash(si, cls) { const el = $('#mc-' + si); if (!el) return; el.classList.remove('flash', 'shake'); void el.offsetWidth; el.classList.add(cls); }
+function opTap(si) {
+  const L = OP.line, p = PLM[OP.pl];
+  if (OP.ci == null) return;
+  const c = p.c[OP.ci], y = c.slots[si], x = WSM[y.w];
+  if (y.f >= y.t) { pop('bad', `${x.color} ${y.s} di karton #${c.n} sudah full`, `Target ${y.t} pcs. Pilih karton lain yang masih butuh.`); renderOp(); flash(si, 'shake'); return; }
+  if (sal(L, y.w, y.s) <= 0) {
+    const ada = LINES.filter(l => l.id !== L && sal(l.id, y.w, y.s) > 0).map(l => `${l.id} (${sal(l.id, y.w, y.s)})`).slice(0, 3).join(', ');
+    pop('bad', `Saldo WIP ${x.color} ${y.s} di ${L} habis`, ada ? `Saldo ada di ${ada}. Minta Leader untuk switch.` : 'Hubungi Leader.'); renderOp(); flash(si, 'shake'); return;
+  }
+  addScan(L, OP.pl, OP.ci, si, 1, now(), USERS.op[1]);
+  if (cfull(c)) { pop('done', `Karton #${c.n} FULL`, `${ctot(c)} pcs · tutup & label karton. Karton berikutnya otomatis aktif.`, '✓', ''); OP.ci = null; }
+  else pop('ok', `+1 · ${x.color} ${y.s}`, `Karton #${c.n} · WS ${x.ws} · WIP sisa ${sal(L, y.w, y.s)}`, `${y.f}/${y.t}`, `${x.color} ${y.s}`);
+  renderOp(); flash(si, 'flash'); refreshOthers();
+}
+function opSim() {
+  const p = PLM[OP.pl]; if (OP.ci == null) return;
+  const c = p.c[OP.ci], si = c.slots.findIndex(x => x.f < x.t && sal(OP.line, x.w, x.s) > 0);
+  opTap(si >= 0 ? si : ri(0, c.slots.length - 1)); focusScan();
+}
+function opBarcode(v) {
+  if (!v) return;
+  const m = v.toUpperCase().match(/^(\d+)-([A-Z]+)-(\w+)$/);
+  const w = m && Object.values(WSM).find(x => x.po === m[1] && x.cc === m[2]);
+  if (!w || !w.sz.includes(m[3])) { pop('bad', 'Barcode tidak dikenal', `"${esc(v)}" tidak cocok dengan PO / WS mana pun.`); return; }
+  if (!W[OP.line][w.id]) { pop('bad', `${OP.line} tidak punya WIP PO ${w.po} WS ${w.ws}`, 'Pastikan barang dari line ini.'); return; }
+  if (w.pl !== OP.pl) { OP.pl = w.pl; OP.ci = null; OP.cf = 'open'; opAuto(); }
+  const p = PLM[OP.pl], c = OP.ci != null ? p.c[OP.ci] : null;
+  let si = c ? c.slots.findIndex(y => y.w === w.id && y.s === m[3]) : -1;
+  if (si < 0 || c.slots[si].f >= c.slots[si].t) {
+    const butuh = p.c.filter(k => k.slots.some(y => y.w === w.id && y.s === m[3] && y.f < y.t)).map(k => '#' + k.n).slice(0, 5).join(', ');
+    renderOp();
+    pop('bad', `Karton #${c ? c.n : '-'} tidak butuh ${w.color} ${m[3]}`, butuh ? `Karton yang masih butuh: ${butuh}` : 'Semua karton sudah terpenuhi untuk item ini.');
+    return;
+  }
+  opTap(si);
+}
+function opModal(k) {
+  const L = OP.line, st = opStats();
+  if (k === 'in' || k === 'ctn') {
+    INF = { q: '', st: 'all', po: '' };
+    const und = TX.filter(x => x.type === 'scan' && x.line === L && x.t >= TODAY && x.undone);
+    const pos = [...new Set(st.keys.map(kk => kk.split('|')[0]))];
+    modal(`Input ${L} hari ini`, `Per karton: berapa pcs yang diinput ${L} ke tiap karton`,
+      `<div class="msum"><div><b class="num">${fmt(st.pcs)}</b>pcs diinput</div><div><b class="num">${st.ctn}</b>karton disentuh</div><div><b class="num" style="color:var(--ok)">${st.ctnFull}</b>sudah full</div><div><b class="num" style="color:var(--warn)">${st.ctn - st.ctnFull}</b>belum full</div><div><b class="num">${st.hr}</b>pcs 1 jam terakhir</div>${und.length ? `<div><b class="num" style="color:var(--bad)">${sum(und, x => x.qty)}</b>pcs di-undo leader</div>` : ''}</div>
+      <div class="ifl"><label class="csearch" style="height:34px;flex:1;--c:var(--pri)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="inQ" style="width:100%" placeholder="Cari no karton, PO, WS, color, size…" autocomplete="off" oninput="INF.q=this.value;inRows()"></label>
+        <select class="sel" onchange="INF.po=this.value;inRows()"><option value="">Semua PO</option>${pos.map(pl => `<option value="${pl}">PO ${PLM[pl].po}</option>`).join('')}</select>
+        <div class="fseg" style="--c:var(--pri);--cs:var(--pri2);margin-left:0" id="inSeg"></div></div>
+      <table class="tbl itb"><thead><tr><th>Karton</th><th>PO</th><th>Diinput ${L} (color · size · qty)</th><th class="r">${L.replace('Line ', 'L')}</th><th>Isi karton</th><th>Jam</th></tr></thead><tbody id="inBody"></tbody></table>`, 880);
+    inRows();
+  }
+  if (k === 'wip') {
+    WF = { q: '', po: '', st: 'all' };
+    const pls = linePLs(L), nws = Object.keys(W[L]).length;
+    modal('Saldo WIP', `${L} · ${pls.length} PO · ${nws} worksheet · total ${fmt(salLine(L))} pcs`,
+      `<div class="formula">Saldo = WIP diterima − input + undo − transfer keluar + transfer masuk ± switch PO · ketuk baris WS untuk rincian</div>
+      <div class="ifl"><label class="csearch" style="height:34px;flex:1;--c:var(--pri)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input style="width:100%" placeholder="Cari PO, WS, style, color, destinasi…" autocomplete="off" oninput="WF.q=this.value;wipRows()"></label>
+        <select class="sel" onchange="WF.po=this.value;wipRows()"><option value="">Semua PO</option>${pls.map(pl => `<option value="${pl}">PO ${PLM[pl].po}</option>`).join('')}</select>
+        <div class="fseg" style="--c:var(--pri);--cs:var(--pri2);margin-left:0" id="wfSeg"></div></div>
+      <div id="wipBody"></div>`, 900);
+    wipRows();
+  }
+  if (k === 'prog') {
+    const pls = linePLs(L);
+    modal('Progress PO', `${L} · PO dipilih di atas, semua PO di bawah`, progBlock(OP.pl, L) +
+      `<div class="ttl" style="margin:16px 0 6px">Semua PO di ${L} (ketuk untuk pilih)</div><table class="tbl"><thead><tr><th>PO</th><th>Worksheet</th><th style="width:32%">Progress</th><th class="r">Karton full</th><th class="r">Saldo ${L}</th></tr></thead><tbody>
+      ${pls.map(pl => { const p = PLM[pl], a = pct(packed(pl), p.tot); return `<tr style="cursor:pointer" onclick="opPick('${pl}');closeM()"><td><b>${p.po}</b></td><td>${p.ws.map(w => `${dot(WSM[w].hex, 8)} ${w}`).join(' &nbsp;')}</td><td><div style="display:flex;gap:8px;align-items:center"><div class="bar" style="flex:1"><i style="width:${a}%;background:${p.dot}"></i></div><span class="num">${a}%</span></div></td><td class="r num">${nfull(pl)}/${p.n}</td><td class="r num">${fmt(salPL(L, pl))}</td></tr>`; }).join('')}</tbody></table>`, 840);
+  }
+}
+let INF = { q: '', st: 'all', po: '' };
+function inRows() {
+  const L = OP.line, st = opStats();
+  const all = st.keys.map(kk => {
+    const [pl, n] = kk.split('|'), p = PLM[pl], c = p.c[n - 1], mine = st.my.filter(x => x.pl === pl && x.ctn == n);
+    const g = {}; mine.forEach(x => { const key = x.w + '|' + x.size; g[key] = (g[key] || 0) + x.qty; });
+    return { pl, p, c, n: +n, g, q: sum(mine, x => x.qty), last: Math.max(...mine.map(x => x.t)), full: cfull(c) };
+  }).sort((a, b) => b.last - a.last);
+  const q = INF.q.trim().toLowerCase();
+  const rows = all.filter(r => (!INF.po || r.pl === INF.po) && (INF.st === 'all' || (INF.st === 'full') === r.full) &&
+    (!q || ['#' + r.n, String(r.n), r.p.po, r.p.dest, ...Object.keys(r.g).flatMap(k => { const [w, s] = k.split('|'), x = WSM[w]; return [x.ws, x.color, x.sc, x.style, s, x.color + ' ' + s]; })].some(t => String(t).toLowerCase() === q || (q.length > 1 && String(t).toLowerCase().includes(q)) || (/^\d+$/.test(q) && String(t) === q))));
+  const cnt = k => all.filter(r => (!INF.po || r.pl === INF.po) && (k === 'all' || (k === 'full') === r.full)).length;
+  $('#inSeg').innerHTML = [['all', 'Semua'], ['open', 'Belum full'], ['full', 'Full']].map(([k, l]) => `<button class="${INF.st === k ? 'on' : ''}" onclick="INF.st='${k}';inRows()">${l}<span class="num">${cnt(k)}</span></button>`).join('');
+  $('#inBody').innerHTML = rows.map(r => { const t = csum(r.c), T = ctot(r.c); return `<tr onclick="ctnModal('${r.pl}',${r.n - 1})" style="cursor:pointer">
+        <td><b style="font-size:14px">#${r.n}</b></td><td style="white-space:nowrap">${r.p.po}<small style="display:block;color:var(--mute)">✈ ${r.p.dest}</small></td>
+        <td><div style="display:flex;flex-wrap:wrap;gap:4px">${Object.entries(r.g).map(([k, v]) => { const [w, s] = k.split('|'), x = WSM[w]; return `<span class="pill" style="background:${x.hex}1c;color:var(--ink);padding:2px 8px">${dot(x.hex, 7)} ${x.color} <b>${s}</b> · <b class="num">${v}</b></span>`; }).join('')}</div></td>
+        <td class="r num"><b style="font-size:15px;color:var(--pri)">${r.q}</b></td>
+        <td style="min-width:120px"><div style="display:flex;justify-content:space-between;font-size:11.5px"><span class="num">${t}/${T}</span>${r.full ? '<span class="pill p-ok">Full</span>' : '<span class="pill p-warn">Belum</span>'}</div><div class="bar" style="height:5px;margin-top:3px"><i style="width:${pct(t, T)}%;background:${r.full ? 'var(--ok)' : r.p.dot}"></i></div></td>
+        <td class="num" style="color:var(--mute)">${hm(r.last)}</td></tr>`; }).join('') || '<tr><td colspan=6 class="empty-st">Tidak ada karton yang cocok</td></tr>';
+}
+let WF = { q: '', po: '', st: 'all' };
+function wipRows() {
+  const L = OP.line, q = WF.q.trim().toLowerCase();
+  const match = (p, x) => !q || [p.po, p.dest, x.ws, x.sc, x.style, x.color].some(t => String(t).toLowerCase().includes(q));
+  const hasZero = w => WSM[w].sz.some(s => sal(L, w, s) <= 0);
+  const okSt = w => WF.st === 'all' || (WF.st === 'zero' ? hasZero(w) : salWS(L, w) > 0 && !hasZero(w));
+  const base = linePLs(L).filter(pl => !WF.po || pl === WF.po).flatMap(pl => PLM[pl].ws.filter(w => W[L][w] && match(PLM[pl], WSM[w])).map(w => [pl, w]));
+  const cnt = k => base.filter(([, w]) => k === 'all' || (k === 'zero' ? hasZero(w) : salWS(L, w) > 0 && !hasZero(w))).length;
+  $('#wfSeg').innerHTML = [['all', 'Semua WS'], ['ok', 'Saldo aman'], ['zero', 'Ada size habis']].map(([k, l]) => `<button class="${WF.st === k ? 'on' : ''}" onclick="WF.st='${k}';wipRows()">${l}<span class="num">${cnt(k)}</span></button>`).join('');
+  const groups = {}; base.filter(([, w]) => okSt(w)).forEach(([pl, w]) => (groups[pl] = groups[pl] || []).push(w));
+  const tot = sum(Object.values(groups).flat(), w => salWS(L, w));
+  $('#wipBody').innerHTML = (Object.keys(groups).length ? `<div style="font-size:12px;color:var(--ink2);margin-bottom:8px">Menampilkan <b>${Object.keys(groups).length} PO</b> · <b>${Object.values(groups).flat().length} WS</b> · saldo <b class="num" style="color:var(--warn)">${fmt(tot)} pcs</b></div>` : '') +
+    (Object.entries(groups).map(([pl, ws]) => { const p = PLM[pl];
+      return `<div class="wpo" style="--pc:${p.dot}"><div class="wph"><b>PO ${p.po}</b><span>✈ ${p.dest}</span><span>${ws.length} WS</span><span class="wpt">Saldo <b class="num">${fmt(sum(ws, w => salWS(L, w)))}</b> pcs</span></div>
+        <table class="wtb"><colgroup><col style="width:230px">${p.sz.map(() => '<col>').join('')}<col style="width:72px"></colgroup>
+        <thead><tr><th>WS · style · color</th>${p.sz.map(s => `<th>${s}</th>`).join('')}<th>Total</th></tr></thead><tbody>
+        ${ws.map(w => { const x = WSM[w]; return `<tr onclick="wipDetail('${w}')"><td><div class="wl">${dot(x.hex, 10)}<div><b>${x.color}</b><small>WS ${x.ws} · ${x.sc}</small><small>${x.style}</small></div></div></td>${p.sz.map(s => { const v = sal(L, w, s); return `<td class="num ${v <= 0 ? 'z' : ''}">${fmt(v)}</td>`; }).join('')}<td class="num t">${fmt(salWS(L, w))}</td></tr>`; }).join('')}
+        ${ws.length > 1 ? `<tr class="sub"><td>Total PO</td>${p.sz.map(s => `<td class="num">${fmt(sum(ws, w => sal(L, w, s)))}</td>`).join('')}<td class="num t">${fmt(sum(ws, w => salWS(L, w)))}</td></tr>` : ''}
+        </tbody></table></div>`; }).join('') || '<div class="empty-st">Tidak ada WS yang cocok</div>');
+}
+function wipDetail(w) {
+  const L = OP.line, x = WSM[w];
+  modal(`Rincian saldo · ${x.color}`, `${L} · PO ${x.po} · WS ${x.ws} · ${x.sc} ${x.style}`,
+    `<div class="formula">Saldo = WIP diterima − input + undo − transfer WIP keluar + transfer WIP masuk − switch PO keluar + switch PO masuk</div>
+    <table class="tbl mx"><thead><tr><th>Size</th><th>WIP diterima</th><th>Input</th><th>Undo</th><th>Trf keluar</th><th>Trf masuk</th><th>Sw PO keluar</th><th>Sw PO masuk</th><th>Saldo</th></tr></thead><tbody>
+    ${x.sz.map(s => { const v = wv(L, w, s); return `<tr><td><b>${s}</b></td><td class="num">${fmt(v.awal)}</td><td class="num">−${fmt(v.inp)}</td><td class="num">+${v.undo}</td><td class="num">−${v.out}</td><td class="num">+${v.in}</td><td class="num">−${v.pout}</td><td class="num">+${v.pin}</td><td class="num"><b>${fmt(sal(L, w, s))}</b></td></tr>`; }).join('')}</tbody></table>
+    <div style="margin-top:12px"><button class="btn sm" onclick="opModal('wip')">‹ Kembali ke semua WS</button></div>`, 760);
+}
+function progBlock(pl, L) {
+  const p = PLM[pl], pk = packed(pl), lines = L ? [L] : LINES.map(l => l.id).filter(l => p.ws.some(w => W[l][w]));
+  return `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div><b>PO ${p.po}</b> <span style="color:var(--mute)">${p.buyer} · ${p.id} · ${nfull(pl)}/${p.n} karton full</span></div><b style="color:var(--pri);font-size:17px">${pct(pk, p.tot)}%</b></div>
+   <div class="bar" style="height:9px;margin-bottom:10px"><i style="width:${pct(pk, p.tot)}%;background:${p.dot}"></i></div>
+   ${p.ws.map(w => { const x = WSM[w], a = packed(pl, w), o = need(pl, w); return `<div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0 4px"><span>${dot(x.hex)} <b>WS ${x.ws}</b> <span style="color:var(--mute)">${x.sc} ${x.style} · ${x.color}</span></span><b class="num">${fmt(a)} / ${fmt(o)} · ${pct(a, o)}%</b></div>
+   <table class="tbl mx"><thead><tr><th></th>${p.sz.map(s => `<th>${s}</th>`).join('')}<th>Total</th></tr></thead><tbody>
+   <tr><td>Order</td>${p.sz.map(s => `<td class="num">${fmt(need(pl, w, s))}</td>`).join('')}<td class="num"><b>${fmt(o)}</b></td></tr>
+   <tr><td>Sudah packing</td>${p.sz.map(s => `<td class="num">${fmt(packed(pl, w, s))}</td>`).join('')}<td class="num"><b>${fmt(a)}</b></td></tr>
+   <tr><td>Sisa</td>${p.sz.map(s => `<td class="num">${fmt(need(pl, w, s) - packed(pl, w, s))}</td>`).join('')}<td class="num"><b>${fmt(o - a)}</b></td></tr>
+   ${lines.map(l => `<tr><td>WIP ${l}</td>${p.sz.map(s => `<td class="num" style="color:var(--warn)">${fmt(sal(l, w, s))}</td>`).join('')}<td class="num"><b>${fmt(salWS(l, w))}</b></td></tr>`).join('')}</tbody></table>`; }).join('')}`;
+}
+
+/* ================= LEADER ================= */
+function buildLd() {
+  $('#main').innerHTML = `<div class="ld">
+    <section class="card ldL"><span class="ttl">Progress PO</span><div id="ldProg" class="scroll" style="flex:1;min-height:0;margin-right:-6px;padding-right:6px"></div></section>
+    <section class="card ldR"><div class="tabs" id="ldTabs"></div><div class="ldB" id="ldB"></div></section></div>`;
+  renderLdLeft(); renderLdRight();
+}
+function renderLdLeft() {
+  if (ROLE !== 'ld') return;
+  $('#ldProg').innerHTML = PLS.map(p => { const a = packed(p.id); return `<div class="mini"><div class="t"><b>PO ${p.po} <span>${p.ws.map(w => WSM[w].color).join(', ')}</span></b><b class="num" style="color:var(--pri)">${pct(a, p.tot)}%</b></div><div class="bar"><i style="width:${pct(a, p.tot)}%;background:${p.dot}"></i></div></div>`; }).join('');
+}
+function renderLdRight() {
+  if (ROLE !== 'ld') return;
+  const L = LD.line, n = t => TX.filter(x => x.type === t && x.t >= TODAY).length;
+  $('#ldTabs').innerHTML = [['undo', 'Undo', n('undo')], ['switch', 'Transfer WIP', n('switch')], ['swpo', 'Switch PO', n('swpo')], ['wip', 'WIP line', null], ['prog', 'Progress', null]].map(([k, l, c]) =>
+    `<button class="tab ${LD.tab === k ? 'on' : ''}" onclick="LD.tab='${k}';renderLdRight()">${l}${c != null ? `<span class="ct" title="hari ini">${c}</span>` : ''}</button>`).join('') +
+    (LD.tab === 'prog' || LD.tab === 'undo' || LD.tab === 'wip' ? '' : `<span class="tabctx"><select class="sel" style="height:32px;font-weight:600;color:var(--pri);border-color:var(--pri3);background:var(--pri2)" onchange="LD.line=this.value;LD.sel.clear();LD.sw=null;renderLdRight()">${LINES.map(l => `<option value="${l.id}" ${l.id === L ? 'selected' : ''}>${l.id}</option>`).join('')}</select></span>`);
+  $('.ld').classList.add('full');
+  ({ undo: ldUndo, switch: ldSwitch, swpo: ldSwPO, wip: () => mgWip('#ldB', 'renderLdRight'), prog: ldProg })[LD.tab]();
+}
+function ldUndo() {
+  LD.uv = LD.uv || 'scan'; LD.uq = LD.uq || ''; LD.ul = LD.ul || ''; LD.ud = LD.ud || '2026-12-10';
+  const d0 = new Date(LD.ud + 'T00:00').getTime(), d1 = d0 + 86400000, q = LD.uq.trim().toLowerCase();
+  const m = x => (!LD.ul || x.line === LD.ul) && (!q || [x.pl && PLM[x.pl].po, x.w, WSM[x.w].color, WSM[x.w].sc, WSM[x.w].style, x.size, '#' + x.ctn, String(x.ctn), x.note || ''].some(t => String(t).toLowerCase() === q || (q.length > 1 && String(t).toLowerCase().includes(q))));
+  const scans = TX.filter(x => x.type === 'scan' && m(x)).sort((a, b) => b.t - a.t);
+  const undos = TX.filter(x => x.type === 'undo' && inR(x.t) && m(x)).sort((a, b) => b.t - a.t);
+  const selQ = sum([...LD.sel], id => TX.find(x => x.id === id)?.qty || 0);
+  const lc = l => `<span class="pill" style="background:${LCOL[l]}2b;color:var(--ink)">${l}</span>`;
+  const pows = x => `<div style="white-space:nowrap"><b>${PLM[x.pl].po}</b></div><small style="color:var(--mute);white-space:nowrap">WS ${x.w}</small>`;
+  const stc = x => { const m = WSM[x.w]; return `<div style="white-space:nowrap;font-weight:600">${dot(m.hex, 8)} ${m.color}</div><small style="color:var(--mute);white-space:nowrap">${m.sc} · ${m.style}</small>`; };
+  const dt = t => `<b>${dm(t)}</b> <span style="color:var(--mute)">${hm(t)}</span>`;
+  const bar = `<div style="display:flex;gap:8px;align-items:center;flex:none">
+      <div class="fseg" style="--c:var(--pri);--cs:var(--pri2);margin-left:0">${[['scan', 'Input per karton', new Set(scans.filter(x => !x.undone).map(x => [x.line, x.pl, x.ctn, x.w, x.size].join('|'))).size], ['hist', 'Riwayat undo', undos.length]].map(([k, l, n]) => `<button class="${LD.uv === k ? 'on' : ''}" onclick="LD.uv='${k}';LD.uqty={};ldUndo()">${l}<span class="num">${n}</span></button>`).join('')}</div>
+      <label class="csearch" style="height:34px;flex:1;--c:var(--pri)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="uQ" style="width:100%" value="${esc(LD.uq)}" placeholder="Cari PO, WS, style, color…" autocomplete="off" oninput="LD.uq=this.value;LD.pg={};ldUndoKeep()"></label>
+      <select class="sel" onchange="LD.ul=this.value;LD.sel.clear();ldUndo()"><option value="">Semua line</option>${LINES.map(l => `<option ${LD.ul === l.id ? 'selected' : ''}>${l.id}</option>`).join('')}</select>${LD.uv === 'hist' ? hRange('ldUndo') : ''}</div>`;
+  if (LD.uv === 'hist') {
+    const P = pager('undo', undos, 'ldUndo');
+    $('#ldB').innerHTML = bar + `<div class="scroll" style="flex:1;min-height:0"><table class="tbl"><thead><tr><th>Waktu undo</th><th>Line</th><th>PO · WS</th><th>Color · style</th><th>Karton</th><th>Size</th><th class="r">Qty</th><th>Input sejak</th></tr></thead><tbody>
+      ${P.rows.map(x => { const o = x.ref ? TX.find(y => y.id === x.ref) : { t: x.from || x.t }; return `<tr><td class="num" style="white-space:nowrap">${dt(x.t)}</td><td>${lc(x.line)}</td><td>${pows(x)}</td><td>${stc(x)}</td><td>#${x.ctn}</td><td><b>${x.size}</b></td><td class="r num" style="color:var(--bad)">−${x.qty}</td><td class="num" style="color:var(--mute)">${o ? dm(o.t) + ' ' + hm(o.t) : '-'}</td></tr>`; }).join('') || '<tr><td colspan=8 class="empty-st">Belum ada undo</td></tr>'}
+      </tbody></table></div>
+      <div class="foot"><div class="info"><b>${undos.length} undo · ${sum(undos, x => x.qty)} pcs</b>${LD.ul ? ' · ' + LD.ul : ' · semua line'} · ${dm(new Date(LD.hf + 'T00:00'))}–${dm(new Date(LD.ht + 'T00:00'))}</div>${P.html}</div>`;
+    return;
+  }
+  const ag = {};
+  TX.filter(x => x.type === 'scan' && !x.undone && m(x)).forEach(x => { const k = [x.line, x.pl, x.ctn, x.w, x.size].join('|'); const a = ag[k] || (ag[k] = { k, line: x.line, pl: x.pl, ctn: x.ctn, w: x.w, size: x.size, qty: 0, last: 0, today: 0 }); a.qty += x.qty; a.last = Math.max(a.last, x.t); if (x.t >= d0 && x.t < d1) a.today += x.qty; });
+  const rows = Object.values(ag).filter(a => a.qty > 0).sort((a, b) => b.last - a.last);
+  LD.uqty = LD.uqty || {};
+  const selQ2 = sum(Object.values(LD.uqty), v => +v || 0), selN = Object.values(LD.uqty).filter(v => v > 0).length;
+  $('#ldB').innerHTML = bar + `<div class="scroll" style="flex:1;min-height:0"><table class="tbl"><thead><tr><th>Line</th><th>PO · WS</th><th>Color · style</th><th>Karton</th><th>Size</th><th class="r">Qty diinput</th><th class="c">Qty undo</th><th>Terakhir</th></tr></thead><tbody>
+    ${rows.slice(0, 200).map(a => { const q = +LD.uqty[a.k] || 0; return `<tr class="${q ? 'rsel' : ''}"><td>${lc(a.line)}</td><td>${pows(a)}</td><td>${stc(a)}</td><td><b>#${a.ctn}</b></td><td><b>${a.size}</b></td><td class="r num"><b>${a.qty}</b></td>
+      <td class="c" style="white-space:nowrap"><span class="stp"><button onclick="ldU('${a.k}',-1,null,${a.qty})">−</button><input class="num" value="${q}" inputmode="numeric" onchange="ldU('${a.k}',0,this.value,${a.qty})"><button onclick="ldU('${a.k}',1,null,${a.qty})">+</button></span><button class="qmax" onclick="ldU('${a.k}',0,${a.qty},${a.qty})">semua</button></td>
+      <td class="num" style="white-space:nowrap">${dt(a.last)}</td></tr>`; }).join('') || '<tr><td colspan=8 class="empty-st">Tidak ada input yang cocok</td></tr>'}
+    </tbody></table></div>
+    <div class="foot"><div class="info">${selQ2 ? `<b>${selN} baris · ${selQ2} pcs</b> akan di-undo dari karton. Saldo WIP line terkait bertambah.` : 'Isi qty undo per karton · size (boleh sebagian).'}</div>
+      <button class="btn bad" ${selQ2 ? '' : 'disabled'} onclick="ldDoUndo2()">↶ Undo ${selQ2 || ''} pcs</button></div>`;
+}
+function ldU(k, d, v, max) { let q = v != null ? parseInt(v) || 0 : (+LD.uqty[k] || 0) + d; LD.uqty[k] = Math.max(0, Math.min(max, q)); ldUndo(); }
+function undoAgg(k, q, user, t, why) {
+  const [line, pl, ctn, w, s] = k.split('|');
+  const list = TX.filter(x => x.type === 'scan' && !x.undone && x.line === line && x.pl === pl && x.ctn == ctn && x.w === w && x.size === s).sort((a, b) => b.t - a.t);
+  let r = q;
+  for (const x of list) { if (r <= 0) break; const take = Math.min(x.qty, r); if (take < x.qty) { x.qty -= take; TX.push({ ...x, id: TXID++, qty: take, undone: t }); } else x.undone = t; r -= take; }
+  const done = q - r, c = PLM[pl].c[ctn - 1], y = c.slots.find(z => z.w === w && z.s === s);
+  y.f -= done; c.by[line] -= done; wv(line, w, s).undo += done;
+  TX.push({ id: TXID++, t, type: 'undo', line, user, pl, w, ctn: +ctn, size: s, qty: done, note: why, from: list.length ? list[list.length - 1].t : t });
+  return done;
+}
+function ldDoUndo2() {
+  let q = 0; Object.entries(LD.uqty).forEach(([k, v]) => { if (v > 0) q += undoAgg(k, v, USERS.ld[1], now(), LD.why); });
+  LD.uqty = {}; toast(`↶ ${q} pcs di-undo`); renderLdRight();
+}
+function ldUndoKeep() { const el = $('#uQ'), pos = el.selectionStart; ldUndo(); const n = $('#uQ'); n.focus(); n.setSelectionRange(pos, pos); }
+function ldTog(id) { LD.sel.has(id) ? LD.sel.delete(id) : LD.sel.add(id); ldUndo(); }
+function ldDoUndo() {
+  let q = 0; LD.sel.forEach(id => { const x = TX.find(t => t.id === id); if (x && !x.undone) { undoTx(x, USERS.ld[1], now(), LD.why); q += x.qty; } });
+  LD.sel.clear(); toast(`↶ ${q} pcs di-undo · alasan: ${LD.why}`); renderLdLeft(); renderLdRight();
+}
+const PG = 8;
+function hRange(fn) {
+  LD.hf = LD.hf || '2026-12-01'; LD.ht = LD.ht || '2026-12-10';
+  return `<div class="drng"><span>Dari</span><input type="date" class="inp" value="${LD.hf}" min="2026-11-01" max="${LD.ht}" onchange="LD.hf=this.value||'2026-12-01';LD.pg={};${fn}()"><span>s/d</span><input type="date" class="inp" value="${LD.ht}" min="${LD.hf}" max="2026-12-10" onchange="LD.ht=this.value||'2026-12-10';LD.pg={};${fn}()"></div>`;
+}
+function inR(t) { LD.hf = LD.hf || '2026-12-01'; LD.ht = LD.ht || '2026-12-10'; return t >= new Date(LD.hf + 'T00:00').getTime() && t < new Date(LD.ht + 'T00:00').getTime() + 86400000; }
+function pager(key, xs, fn, PG = 8) {
+  LD.pg = LD.pg || {}; const np = Math.max(1, Math.ceil(xs.length / PG)), p = Math.min(LD.pg[key] || 0, np - 1); LD.pg[key] = p;
+  const go = i => `LD.pg['${key}']=${i};${fn}()`;
+  const nums = [...Array(np).keys()].filter(i => np <= 7 || i === 0 || i === np - 1 || Math.abs(i - p) <= 1);
+  let last = -1, btns = '';
+  nums.forEach(i => { if (i - last > 1) btns += '<span class="pgdot">…</span>'; btns += `<button class="${i === p ? 'on' : ''}" onclick="${go(i)}">${i + 1}</button>`; last = i; });
+  return { rows: xs.slice(p * PG, p * PG + PG), html: `<div class="pgr"><span class="pgi">${xs.length ? p * PG + 1 : 0}–${Math.min(xs.length, p * PG + PG)} dari ${xs.length}</span><button ${p ? '' : 'disabled'} onclick="${go(p - 1)}">‹</button>${btns}<button ${p < np - 1 ? '' : 'disabled'} onclick="${go(p + 1)}">›</button></div>` };
+}
+function ldHistBar(kind, fn) {
+  const n = TX.filter(x => x.type === kind && inR(x.t)).length, v = LD.hv[kind] || 'form';
+  return `<div style="display:flex;gap:8px;align-items:center;flex:none;margin-bottom:2px">
+    <div class="fseg" style="--c:var(--pri);--cs:var(--pri2);margin-left:0">${[['form', kind === 'switch' ? 'Transfer' : 'Switch'], ['hist', 'Riwayat', n]].map(([k, l, c]) => `<button class="${v === k ? 'on' : ''}" onclick="LD.hv['${kind}']='${k}';${fn}()">${l}${c != null ? `<span class="num">${c}</span>` : ''}</button>`).join('')}</div>
+    ${v === 'hist' ? `<label class="csearch" style="height:34px;flex:1;--c:var(--pri)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="hQ" style="width:100%" value="${esc(LD.hq || '')}" placeholder="Cari line, PO, WS, style, color, size…" autocomplete="off" oninput="LD.hq=this.value;LD.pg={};const p=this.selectionStart;${fn}();const e=$('#hQ');e.focus();e.setSelectionRange(p,p)"></label>${hRange(fn)}` : ''}</div>`;
+}
+function ldHist(kind) {
+  const q = (LD.hq || '').trim().toLowerCase();
+  const txt = x => [x.line, x.to, PLM[x.pl].po, x.w, WSM[x.w].sc, WSM[x.w].style, WSM[x.w].color, x.size, x.w2 && WSM[x.w2].po, x.w2, x.w2 && WSM[x.w2].color].filter(Boolean).join(' ').toLowerCase();
+  const xs = TX.filter(x => x.type === kind && inR(x.t) && (!q || txt(x).includes(q))).sort((a, b) => b.t - a.t), P = pager(kind, xs, kind === 'switch' ? 'ldSwitch' : 'ldSwPO');
+  const lc = l => `<span class="pill" style="background:${LCOL[l]}2b;color:var(--ink)">${l}</span>`;
+  const wsb = w => { const m = WSM[w]; return `<div style="white-space:nowrap"><b>${m.po}</b> <small style="color:var(--mute)">WS ${w}</small></div><small style="white-space:nowrap;color:var(--ink2)">${dot(m.hex, 7)} ${m.color} · <span style="color:var(--mute)">${m.sc} · ${m.style}</span></small>`; };
+  const dt = t => `<b>${dm(t)}</b> <span style="color:var(--mute)">${hm(t)}</span>`;
+  const head = kind === 'switch' ? '<th>Waktu</th><th>Dari → ke line</th><th>PO · WS · color · style</th><th>Size</th><th class="r">Qty</th>' : '<th>Waktu</th><th>Line</th><th>Dari PO · WS</th><th></th><th>Ke PO · WS</th><th>Size</th><th class="r">Qty</th>';
+  const rows = P.rows.map(x => kind === 'switch'
+    ? `<tr><td class="num" style="white-space:nowrap">${dt(x.t)}</td><td style="white-space:nowrap">${lc(x.line)} <span style="color:var(--mute)">→</span> ${lc(x.to)}</td><td>${wsb(x.w)}</td><td><b>${x.size}</b></td><td class="r num"><b>${x.qty}</b></td></tr>`
+    : `<tr><td class="num" style="white-space:nowrap">${dt(x.t)}</td><td>${lc(x.line)}</td><td>${wsb(x.w)}</td><td style="color:var(--mute)">→</td><td>${wsb(x.w2)}</td><td><b>${x.size}</b></td><td class="r num"><b>${x.qty}</b></td></tr>`).join('');
+  return `<div class="scroll" style="flex:1;min-height:0"><table class="tbl"><thead><tr>${head}</tr></thead><tbody>${rows || `<tr><td colspan=7 class="empty-st">Belum ada riwayat</td></tr>`}</tbody></table></div>
+    <div class="foot"><div class="info"><b>${xs.length} ${kind === 'switch' ? 'transfer' : 'switch'} · ${sum(xs, x => x.qty)} pcs</b> · ${dm(new Date(LD.hf + 'T00:00'))}–${dm(new Date(LD.ht + 'T00:00'))}</div>${P.html}</div>`;
+}
+function ldSwitch() {
+  LD.hv = LD.hv || {};
+  if (LD.hv.switch === 'hist') { $('#ldB').innerHTML = ldHistBar('switch', 'ldSwitch') + ldHist('switch'); return; }
+  const L = LD.line;
+  if (!LD.sw || LD.sw.from !== L) { const w = Object.keys(W[L])[0]; LD.sw = { from: L, to: LINES.find(l => l.id !== L && W[l.id][w])?.id || LINES.find(l => l.id !== L).id, w, q: {}, why: '' }; }
+  const S = LD.sw, x = WSM[S.w], tot = sum(Object.values(S.q), v => +v || 0);
+  $('#ldB').innerHTML = ldHistBar('switch', 'ldSwitch') + `<div class="frm" style="grid-template-columns:1fr 28px 1fr 1.4fr">
+      <div><label>Dari line (saldo keluar)</label><select class="sel" disabled><option>${L}</option></select></div><div class="arr">→</div>
+      <div><label>Ke line (saldo masuk)</label><select class="sel" onchange="LD.sw.to=this.value;ldSwitch()">${LINES.filter(l => l.id !== L).map(l => `<option ${l.id === S.to ? 'selected' : ''} value="${l.id}">${l.id}</option>`).join('')}</select></div>
+      <div><label>PO · worksheet · color</label><select class="sel" onchange="LD.sw.w=this.value;LD.sw.q={};ldSwitch()">${Object.keys(W[L]).map(w => `<option ${w === S.w ? 'selected' : ''} value="${w}">PO ${WSM[w].po} · WS ${w} · ${WSM[w].color}</option>`).join('')}</select></div></div>
+    <div class="scroll" style="flex:1;min-height:0"><table class="tbl"><thead><tr><th>Size</th><th class="r">Saldo ${L}</th><th class="r">Saldo ${S.to}</th><th class="c">Qty transfer</th><th>Setelah transfer</th></tr></thead><tbody>
+    ${x.sz.map(s => { const a = sal(L, S.w, s), b = sal(S.to, S.w, s), q = +S.q[s] || 0; return `<tr><td><b>${s}</b></td><td class="r num">${fmt(a)}</td><td class="r num">${fmt(b)}</td>
+      <td class="c"><span class="stp"><button onclick="ldQ('${s}',-1)">−</button><input class="num" value="${q}" inputmode="numeric" onchange="ldQ('${s}',0,this.value)"><button onclick="ldQ('${s}',1)">+</button></span><button class="qmax" onclick="ldQ('${s}',0,${a})">semua</button></td>
+      <td class="prv num">${q ? `${L.replace('Line ', 'L')} <span class="a">${fmt(a - q)}</span> · ${S.to.replace('Line ', 'L')} <span class="b">${fmt(b + q)}</span>` : '<span style="color:var(--mute)">—</span>'}</td></tr>`; }).join('')}
+    </tbody></table></div>
+    <div class="foot"><div class="info">${tot ? `<b>${tot} pcs</b> ${x.color} (WS ${x.ws}) pindah dari <b>${L}</b> ke <b>${S.to}</b>.` : 'Isi qty per size yang mau dipindah.'}</div>
+      <button class="btn pri" ${tot ? '' : 'disabled'} onclick="ldDoSwitch()">⇄ Transfer ${tot || ''} pcs</button></div>`;
+}
+function ldQ(s, d, v) { const max = sal(LD.line, LD.sw.w, s); let q = v != null ? parseInt(v) || 0 : (+LD.sw.q[s] || 0) + d; LD.sw.q[s] = Math.max(0, Math.min(max, q)); ldSwitch(); }
+function ldDoSwitch() {
+  const S = LD.sw; let t = 0;
+  Object.entries(S.q).forEach(([s, q]) => { if (q > 0) { doSwitch(S.from, S.to, S.w, s, q, USERS.ld[1], now(), S.why); t += q; } });
+  S.q = {}; toast(`⇄ Transfer WIP ${t} pcs ${WSM[S.w].color} ${S.from} → ${S.to}`); renderLdLeft(); renderLdRight();
+}
+function ldSwPO() {
+  LD.hv = LD.hv || {};
+  if (LD.hv.swpo === 'hist') { $('#ldB').innerHTML = ldHistBar('swpo', 'ldSwPO') + ldHist('swpo'); return; }
+  const L = LD.line, mine = Object.keys(W[L]).filter(w => salWS(L, w) > 0);
+  if (!LD.sp || LD.sp.line !== L || !mine.includes(LD.sp.a)) LD.sp = { line: L, a: mine.find(w => Object.values(WSM).some(x => x.po !== WSM[w].po && x.sc === WSM[w].sc)) || mine[0], b: null, q: {}, why: '' };
+  const S = LD.sp, A = WSM[S.a];
+  const cands = Object.values(WSM).filter(x => x.po !== A.po && x.sz.some(z => A.sz.includes(z))).sort((x, y) => (y.sc === A.sc) - (x.sc === A.sc) || (y.color === A.color) - (x.color === A.color));
+  if (!S.b || !cands.find(x => x.id === S.b)) S.b = cands[0]?.id;
+  const B = WSM[S.b], sizes = A.sz.filter(z => B && B.sz.includes(z)), tot = sum(Object.values(S.q), v => +v || 0);
+  const same = B && B.sc === A.sc, sameC = B && B.color === A.color;
+  $('#ldB').innerHTML = ldHistBar('swpo', 'ldSwPO') + `<div class="frm" style="grid-template-columns:1fr 28px 1fr">
+      <div><label>Dari PO · WS (saldo ${L} keluar)</label><select class="sel" onchange="LD.sp.a=this.value;LD.sp.b=null;LD.sp.q={};ldSwPO()">${mine.map(w => `<option value="${w}" ${w === S.a ? 'selected' : ''}>PO ${WSM[w].po} · WS ${w} · ${WSM[w].sc} · ${WSM[w].color} (${fmt(salWS(L, w))})</option>`).join('')}</select></div><div class="arr">→</div>
+      <div><label>Ke PO · WS (saldo ${L} masuk)</label><select class="sel" onchange="LD.sp.b=this.value;LD.sp.q={};ldSwPO()">${cands.map(x => `<option value="${x.id}" ${x.id === S.b ? 'selected' : ''}>${x.sc === A.sc && x.color === A.color ? '★ ' : ''}PO ${x.po} · WS ${x.id} · ${x.sc} · ${x.color}</option>`).join('')}</select></div></div>
+    ${B ? `<div class="formula" style="margin:0;flex:none">${dot(A.hex)} <b>${A.color}</b> ${A.sc} (PO ${A.po}) &nbsp;→&nbsp; ${dot(B.hex)} <b>${B.color}</b> ${B.sc} (PO ${B.po}) &nbsp; ${same && sameC ? '<span class="pill p-ok">style & color sama</span>' : `<span class="pill p-warn">${same ? 'color beda' : 'style beda'}, pastikan barang memang sama</span>`}</div>` : ''}
+    <div class="scroll" style="flex:1;min-height:0"><table class="tbl"><thead><tr><th>Size</th><th class="r">Saldo PO ${A.po}</th><th class="r">Saldo PO ${B ? B.po : '-'}</th><th class="c">Qty switch</th><th>Setelah switch</th></tr></thead><tbody>
+    ${sizes.map(s => { const a = sal(L, S.a, s), b = sal(L, S.b, s), q = +S.q[s] || 0; return `<tr><td><b>${s}</b></td><td class="r num">${fmt(a)}</td><td class="r num">${fmt(b)}</td>
+      <td class="c"><span class="stp"><button onclick="ldP('${s}',-1)">−</button><input class="num" value="${q}" inputmode="numeric" onchange="ldP('${s}',0,this.value)"><button onclick="ldP('${s}',1)">+</button></span><button class="qmax" onclick="ldP('${s}',0,${a})">semua</button></td>
+      <td class="prv num">${q ? `${A.po} <span class="a">${fmt(a - q)}</span> · ${B.po} <span class="b">${fmt(b + q)}</span>` : '<span style="color:var(--mute)">—</span>'}</td></tr>`; }).join('')}
+    </tbody></table></div>
+    <div class="foot"><div class="info">${tot ? `<b>${tot} pcs</b> saldo ${L} pindah dari <b>PO ${A.po}</b> ke <b>PO ${B.po}</b>.` : `Pindahkan saldo WIP ${L} dari satu PO/WS ke PO/WS lain.`}</div>
+      <button class="btn pri" ${tot ? '' : 'disabled'} onclick="ldDoSwPO()">⇆ Switch ${tot || ''} pcs</button></div>`;
+}
+function ldP(s, d, v) { const max = sal(LD.line, LD.sp.a, s); let q = v != null ? parseInt(v) || 0 : (+LD.sp.q[s] || 0) + d; LD.sp.q[s] = Math.max(0, Math.min(max, q)); ldSwPO(); }
+function ldDoSwPO() {
+  const S = LD.sp; let t = 0;
+  Object.entries(S.q).forEach(([s, q]) => { if (q > 0) { doSwPO(S.line, S.a, S.b, s, q, USERS.ld[1], now(), S.why); t += q; } });
+  S.q = {}; toast(`⇆ Switch PO ${t} pcs · PO ${WSM[S.a].po} → PO ${WSM[S.b].po}`); renderLdLeft(); renderLdRight();
+}
+function ldProg() {
+  LD.pv = LD.pv || 'line'; LD.pd = LD.pd || '2026-12-10'; LD.ppl = LD.ppl || PLS[0].id;
+  const d0 = new Date(LD.pd + 'T00:00').getTime(), d1 = d0 + 86400000, isToday = LD.pd === '2026-12-10';
+  const sc = TX.filter(x => x.type === 'scan' && !x.undone && x.t >= d0 && x.t < d1);
+  const tgl = isToday ? 'hari ini' : dm(d0);
+  const wsDots = p => p.ws.map(w => dot(WSM[w].hex, 8)).join('');
+  const chipL = (l, v) => `<span class="pill" style="background:${LCOL[l]}26;color:var(--ink)">${l.replace('Line ', 'L')} <b class="num">${v}</b></span>`;
+  let body = '';
+  if (LD.pv === 'line') {
+    const lines = LINES.map(l => l.id).filter(l => sc.some(x => x.line === l));
+    body = `<table class="tbl pgt plv"><thead><tr><th style="width:150px">Line / PO</th><th style="width:74px">Karton</th><th>Isi yang diinput (WS · color · size qty)</th><th class="r" style="width:56px">Pcs</th></tr></thead><tbody>` +
+      (lines.map(l => { const xs = sc.filter(x => x.line === l), pls = [...new Set(xs.map(x => x.pl))];
+        return `<tr class="lh"><td colspan="3"><span class="pill" style="background:${LCOL[l]}33;color:var(--ink);font-size:12px">${l}</span> <span style="color:var(--mute);font-size:11.5px">${pls.length} PO · ${new Set(xs.map(x => x.pl + x.ctn)).size} karton</span></td><td class="r num"><b>${sum(xs, x => x.qty)}</b></td></tr>` +
+          pls.map(pl => { const p = PLM[pl], ys = xs.filter(x => x.pl === pl), ns = [...new Set(ys.map(x => x.ctn))].sort((a, b) => a - b);
+            return ns.map((n, i) => { const zs = ys.filter(x => x.ctn === n), c = p.c[n - 1], full = cfull(c);
+              const wsRows = p.ws.filter(w => zs.some(x => x.w === w)).map(w => { const m = WSM[w];
+                const sz = m.sz.map(s => [s, sum(zs.filter(x => x.w === w && x.size === s), x => x.qty)]).filter(([, q]) => q > 0);
+                return `<div class="isr">${dot(m.hex, 8)}<span class="isw">${m.color} <small>WS ${m.ws}</small></span><span class="iss">${sz.map(([s, q]) => `<span class="sq">${s} <b>${q}</b></span>`).join('')}</span></div>`; }).join('');
+              return `<tr class="${i === 0 ? 'pf' : 'pc'}">${i === 0 ? `<td rowspan="${ns.length}" style="padding-left:18px;vertical-align:top"><div style="white-space:nowrap">${wsDots(p)} <b>${p.po}</b></div><small style="color:var(--mute)">✈ ${p.dest}</small><div class="num" style="font-size:11px;color:var(--ink2);margin-top:2px">${sum(ys, x => x.qty)} pcs · ${ns.length} karton</div></td>` : ''}
+                <td style="vertical-align:top"><b>#${n}</b><div style="font-size:10.5px;color:${full ? 'var(--ok)' : 'var(--mute)'};white-space:nowrap">${full ? '✓ full' : csum(c) + '/' + ctot(c)}</div></td>
+                <td>${wsRows}</td><td class="r num" style="vertical-align:top"><b>${sum(zs, x => x.qty)}</b></td></tr>`; }).join(''); }).join(''); }).join('') ||
+       `<tr><td colspan="4" class="empty-st">Tidak ada input ${tgl}</td></tr>`) +
+      (lines.length ? `<tr class="gt"><td colspan="3">Total ${tgl} · ${lines.length} line</td><td class="r num">${fmt(sum(sc, x => x.qty))}</td></tr>` : '') + '</tbody></table>';
+  } else if (LD.pv === 'po') {
+    const hp = (n, p) => { const late = pct(packed(p.id), p.tot) < 100; const c = n <= 2 && late ? ['#fde4e4', '#c94a4a'] : n <= 5 && late ? ['#fff1dc', '#a86d14'] : ['#e6f5ef', '#2f9e84']; return `<span class="pill" style="background:${c[0]};color:${c[1]};font-weight:700">${n === 0 ? 'H' : n > 0 ? 'H-' + n : 'H+' + (-n)}</span>`; };
+    const ps = [...PLS].sort((a, b) => shipDays(a.po) - shipDays(b.po));
+    body = `<table class="tbl pgt"><thead><tr><th>PO</th><th>Destinasi</th><th>Shipment</th><th style="width:24%">Progress</th><th class="r">Packing / order</th><th class="r">Karton full</th></tr></thead><tbody>` +
+      ps.map(p => { const a = packed(p.id), n = shipDays(p.po);
+        return `<tr style="cursor:pointer" onclick="LD.pv='ctn';LD.ppl='${p.id}';ldProg()"><td style="white-space:nowrap"><b>${p.po}</b> <small style="color:var(--mute)">${p.ws.length} WS</small></td><td style="color:var(--ink2);white-space:nowrap">${p.dest}</td>
+          <td style="white-space:nowrap"><b style="font-size:12px">${shipLbl(p.po)}</b> ${hp(n, p)}</td>
+          <td><div style="display:flex;gap:8px;align-items:center"><div class="bar" style="flex:1"><i style="width:${pct(a, p.tot)}%;background:${p.dot}"></i></div><b class="num" style="width:34px;text-align:right">${pct(a, p.tot)}%</b></div></td>
+          <td class="r num">${fmt(a)} / ${fmt(p.tot)}</td><td class="r num">${nfull(p.id)} / ${p.n}</td></tr>`; }).join('') +
+      `<tr class="gt"><td colspan="4">Total ${PLS.length} PO</td><td class="r num">${fmt(sum(PLS, p => packed(p.id)))} / ${fmt(sum(PLS, p => p.tot))}</td><td class="r num">${sum(PLS, p => nfull(p.id))} / ${sum(PLS, p => p.n)}</td></tr></tbody></table>`;
+  } else {
+    const p = PLM[LD.ppl], f = LD.pcf || 'all';
+    const st = c => cfull(c) ? 'full' : csum(c) > 0 ? 'part' : 'empty';
+    const cnt = k => p.c.filter(c => st(c) === k).length;
+    const cs = p.c.filter(c => f === 'all' || st(c) === f);
+    body = `<div style="display:flex;gap:10px;align-items:center;font-size:12px;color:var(--ink2);margin-bottom:8px;flex:none;white-space:nowrap">${wsDots(p)} <b style="color:var(--ink)">PO ${p.po}</b> ✈ ${p.dest} · ${pct(packed(p.id), p.tot)}%
+      <div class="fseg" style="--c:var(--pri);--cs:var(--pri2)">${[['all', 'Semua', p.n], ['full', 'Full', cnt('full')], ['part', 'Terisi sebagian', cnt('part')], ['empty', 'Belum diisi', cnt('empty')]].map(([k, l, n]) => `<button class="${f === k ? 'on' : ''}" onclick="LD.pcf='${k}';ldProg()">${l}<span class="num">${n}</span></button>`).join('')}</div></div>
+      <div class="ldsum"><div class="seg3"><i style="flex:${cnt('full')};background:#7fcdb2"></i><i style="flex:${cnt('part')};background:#f3c77f"></i><i style="flex:${cnt('empty')};background:#e3e7ee"></i></div>
+        <span><b style="background:#7fcdb2"></b>Full ${cnt('full')}</span><span><b style="background:#f3c77f"></b>Sebagian ${cnt('part')}</span><span><b style="background:#e3e7ee"></b>Belum ${cnt('empty')}</span></div>
+      <div class="cgr ldg">${cs.map(c => { const t = csum(c), T = ctot(c), k = st(c), multi = cws(c).length > 1 || p.ws.length > 1;
+        const dts = `<span class="dts">${cws(c).map(w => `<span style="background:${WSM[w].hex}"></span>`).join('')}</span>`;
+        const lns = Object.entries(c.by).filter(([, v]) => v > 0).map(([l, v]) => l + ': ' + v).join(', ');
+        return `<button class="ck ${k === 'empty' ? '' : k}" onclick="ctnModal('${p.id}',${c.n - 1})" title="${c.type}${lns ? ' · ' + lns : ''}">#${c.n}<small>${k === 'full' ? '✓ full' : t ? t + '/' + T : 'kosong'}</small>${multi ? dts : ''}${k === 'part' ? `<i style="width:${pct(t, T)}%"></i>` : ''}</button>`; }).join('') || '<div class="empty-st">Tidak ada karton</div>'}</div>`;
+  }
+  $('#ldB').innerHTML = `<div style="display:flex;gap:8px;align-items:center;flex:none">
+      <div class="fseg" style="--c:var(--pri);--cs:var(--pri2);margin-left:0">${[['line', 'Input per line'], ['po', 'Per PO'], ['ctn', 'Per karton']].map(([k, l]) => `<button class="${LD.pv === k ? 'on' : ''}" onclick="LD.pv='${k}';ldProg()">${l}</button>`).join('')}</div>
+      ${LD.pv === 'ctn' ? `<select class="sel" style="width:170px" onchange="LD.ppl=this.value;ldProg()">${PLS.map(q => `<option value="${q.id}" ${q.id === LD.ppl ? 'selected' : ''}>PO ${q.po}</option>`).join('')}</select>` : ''}
+      ${LD.pv !== 'line' ? '' : `<span style="margin-left:auto;font-size:11px;color:var(--mute)">Tanggal</span><input type="date" class="inp" value="${LD.pd}" min="2026-12-01" max="2026-12-10" onchange="LD.pd=this.value||'2026-12-10';ldProg()">
+      ${isToday ? '' : `<button class="btn sm" onclick="LD.pd='2026-12-10';ldProg()">Hari ini</button>`}`}</div>
+    <div class="scroll" style="flex:1;min-height:0;display:flex;flex-direction:column">${body}</div>`;
+}
+
+/* ================= MANAGER ================= */
+function buildMg() {
+  MG.tab = MG.tab || 'sum';
+  $('#main').innerHTML = `<div class="mg"><section class="card mgR"><div class="tabs" id="mgTabs"></div><div class="mgB2" id="mgB"></div></section></div>`;
+  renderMg();
+}
+const TYPN = { rcv: 'WIP masuk', scan: 'Input', undo: 'Undo', switch: 'Transfer WIP', swpo: 'Switch PO' };
+const D0 = s => new Date(s + 'T00:00').getTime();
+const ymd = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+function mgRange() { return [D0(MG.from), D0(MG.to) + 86400000]; }
+function mgSet(k, v) { MG[k] = v; LD.pg = {}; renderMg(); }
+function mgKeep(id, rf) { const e = $('#' + id); if (!e) return; const p = e.selectionStart; (rf ? window[rf] : renderMg)(); const n = $('#' + id); n.focus(); n.setSelectionRange(p, p); }
+function mgFlt(o) {
+  const sel = (k, opts, all) => `<select class="sel" onchange="mgSet('${k}',this.value)"><option value="">${all}</option>${opts.map(([v, l]) => `<option value="${v}" ${MG[k] === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
+  return `<div class="mflt">
+    ${o.date ? `<div class="drng"><span>Dari</span><input type="date" class="inp" value="${MG.from}" max="${MG.to}" onchange="mgSet('from',this.value||'2026-12-01')"><span>s/d</span><input type="date" class="inp" value="${MG.to}" min="${MG.from}" max="2026-12-10" onchange="mgSet('to',this.value||'2026-12-10')"></div>
+      <div class="seg"><button onclick="MG.from='2026-12-10';MG.to='2026-12-10';mgSet()">Hari ini</button><button onclick="MG.from='2026-12-04';MG.to='2026-12-10';mgSet()">7 hari</button><button onclick="MG.from='2026-12-01';MG.to='2026-12-10';mgSet()">Bulan ini</button></div>` : ''}
+    ${o.type ? sel('type', Object.entries(TYPN), 'Semua jenis') : ''}
+    ${o.line ? sel('line', LINES.map(l => [l.id, l.id]), 'Semua line') : ''}
+    ${o.pl ? sel('pl', PLS.map(p => [p.id, 'PO ' + p.po]), 'Semua PO') : ''}
+    ${o.q ? `<label class="csearch" style="height:34px;flex:1;min-width:150px;--c:var(--pri)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="mgQ" style="width:100%" value="${esc(MG.q || '')}" placeholder="Cari PO, WS, style, color, karton…" autocomplete="off" oninput="MG.q=this.value;LD.pg={};mgKeep('mgQ')"></label>` : '<span style="flex:1"></span>'}
+    ${o.exp ? `<button class="btn pri sm" style="height:34px" onclick="${o.exp}()">⤓ Export Excel (CSV)</button>` : ''}</div>`;
+}
+const mgQ = x => { const q = (MG.q || '').trim().toLowerCase(); if (!q) return true; const w = WSM[x.w]; return [w.po, w.ws, w.sc, w.style, w.color, x.size, '#' + x.ctn, x.line, x.to, x.w2, x.w2 && WSM[x.w2].po].filter(Boolean).join(' ').toLowerCase().includes(q); };
+const lcp = l => `<span class="pill" style="background:${LCOL[l]}2b;color:var(--ink)">${l}</span>`;
+const poWs = w => { const m = WSM[w]; return `<div style="white-space:nowrap"><b>${m.po}</b> <small style="color:var(--mute)">WS ${w}</small></div><small style="white-space:nowrap;color:var(--ink2)">${dot(m.hex, 7)} ${m.color} · <span style="color:var(--mute)">${m.sc} · ${m.style}</span></small>`; };
+const dtm = t => `<b>${dm(t)}</b> <span style="color:var(--mute)">${hm(t)}</span>`;
+const hPill = (n, done) => { const c = done ? ['#e6f5ef', '#2f9e84'] : n <= 2 ? ['#fde4e4', '#c94a4a'] : n <= 5 ? ['#fff1dc', '#a86d14'] : ['#eef0fd', '#5b6be0']; return `<span class="pill" style="background:${c[0]};color:${c[1]};font-weight:700">${n === 0 ? 'H' : n > 0 ? 'H-' + n : 'H+' + (-n)}</span>`; };
+const wipPO = pl => sum(LINES, l => salPL(l.id, pl));
+
+function renderMg() {
+  if (ROLE !== 'mg') return;
+  const tabs = [['sum', 'Ringkasan'], ['wip', 'WIP line'], ['hist', 'Data & riwayat'], ['ctn', 'Karton']];
+  $('#mgTabs').innerHTML = tabs.map(([k, l]) => `<button class="tab ${MG.tab === k ? 'on' : ''}" onclick="MG.tab='${k}';LD.pg={};renderMg()">${l}</button>`).join('');
+  if (MG.tab === 'det') MG.tab = 'hist';
+  ({ sum: mgSum, wip: mgWip, hist: mgHist, ctn: mgCtn })[MG.tab]();
+}
+
+/* ---- Ringkasan ---- */
+function poM(p) {
+  const t0 = D0('2026-12-10'), sc = TX.filter(x => x.type === 'scan' && !x.undone && x.pl === p.id);
+  const today = sc.filter(x => x.t >= t0), lines = [...new Set(today.map(x => x.line))].sort();
+  const last3 = sum(sc.filter(x => x.t >= D0('2026-12-07') && x.t < t0), x => x.qty) / 3;
+  const pk = packed(p.id), sisa = p.tot - pk, sisaC = p.n - nfull(p.id), sd = shipDays(p.po);
+  const avail = Math.max(sd, 1), req = sisa > 0 ? Math.ceil(sisa / avail) : 0, rate0 = Math.round(last3);
+  const done = sisa <= 0, risk = !done && rate0 < req, tight = !done && !risk && rate0 < req * 1.2, need = 0, late = risk ? req - rate0 : 0;
+  const exp = p.tot ? Math.min(100, pct(pk, p.tot) + (avail ? 0 : 0)) : 0;
+  const lastT = sc.length ? Math.max(...sc.map(x => x.t)) : 0;
+  const status = done ? 'done' : today.length ? 'run' : 'idle';
+  return { p, pk, sisa, sisaC, sd, rate: rate0, req, tight, need, avail, risk, late, today: sum(today, x => x.qty), lines, pc: pct(pk, p.tot), status, lastT, wip: wipPO(p.id) };
+}
+const ST = { run: ['Sedang dikerjakan', '#e6f5ef', '#2f9e84'], idle: ['Belum jalan hari ini', '#f1f2f6', '#7a8296'], done: ['Selesai', '#eef0fd', '#5b6be0'] };
+const stPill = s => `<span class="pill" style="background:${ST[s][1]};color:${ST[s][2]};font-weight:700">${s === 'run' ? '● ' : ''}${ST[s][0]}</span>`;
+const rkPill = m => m.status === 'done' ? '<span class="pill p-ok">Selesai</span>' : m.risk ? `<span class="pill" style="background:#fde4e4;color:#c94a4a;font-weight:700">Kurang ${fmt(m.late)} pcs/hr</span>` : m.tight ? '<span class="pill" style="background:#fff1dc;color:#a86d14;font-weight:700">Mepet</span>' : '<span class="pill" style="background:#e6f5ef;color:#2f9e84;font-weight:700">Aman</span>';
+function mgSum() {
+  MG.sv = 'b';
+  const sq = (MG.sq || '').trim().toLowerCase();
+  const msAll = PLS.map(poM).sort((a, b) => a.sd - b.sd);
+  const ms = msAll.filter(m => !sq || [m.p.po, m.p.dest, ...m.p.ws.flatMap(w => [w, WSM[w].sc, WSM[w].style, WSM[w].color])].join(' ').toLowerCase().includes(sq));
+  const act = msAll.filter(m => m.status !== 'done');
+  const kpi = [
+    ['PO aktif', act.length, `${msAll.filter(m => m.status === 'run').length} sedang dikerjakan hari ini`, '#eef0fd', '#5b6be0'],
+    ['Shipment ≤ H-7', act.filter(m => m.sd <= 7).length + ' PO', `terdekat ${shipLbl(msAll[0].p.po)} (${hPill(msAll[0].sd)})`, '#fff3e0', '#a86d14'],
+    ['Saldo WIP', fmt(sum(LINES, l => salLine(l.id))) + ' pcs', 'siap dipacking di semua line', '#fde9e9', '#c94a4a'],
+    ['Sisa packing', fmt(sum(act, m => m.sisa)) + ' pcs', `${fmt(sum(act, m => m.sisaC))} karton belum full`, '#f3effd', '#7a5fd0'],
+    ['Output hari ini', fmt(sum(msAll, m => m.today)) + ' pcs', `rata² ${fmt(sum(msAll, m => m.rate))} pcs/hari (3 hr)`, '#e8f6f0', '#2f9e84']];
+  const opt = `<label class="csearch" style="height:34px;width:340px;margin-left:auto;--c:var(--pri)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="sQ" style="width:100%" value="${esc(MG.sq || '')}" placeholder="Cari PO, WS, style, color…" autocomplete="off" oninput="MG.sq=this.value;mgKeep('sQ')"></label>${sq ? `<span style="font-size:11.5px;color:var(--ink2)">${ms.length} dari ${msAll.length} PO</span>` : ''}`;
+  let body = '';
+  if (MG.sv === 'a') {
+    body = `<div class="mcard bx" style="flex:1"><div class="chd"><b>Status semua PO</b><span class="sub">urut shipment terdekat · perlu = sisa ÷ hari menuju shipment · laju = rata² 3 hari terakhir</span></div>
+      <div class="scroll" style="flex:1;min-height:0"><table class="tbl mtb sta"><thead><tr><th>PO</th><th>Shipment</th><th>Status hari ini</th><th style="width:19%">Progress</th><th class="r">Sisa pcs</th><th class="r">Sisa karton</th><th class="r">Hari ini</th><th class="r">Perlu / laju<br><small style="font-weight:500;text-transform:none">pcs per hari</small></th><th>Risiko</th></tr></thead><tbody>
+      ${ms.map(m => `<tr class="${m.risk ? 'rk' : ''}"><td><b>${m.p.po}</b><div><small style="color:var(--mute)">✈ ${m.p.dest.split(' · ')[0]}</small></div></td>
+        <td style="white-space:nowrap"><b style="font-size:12px">${shipLbl(m.p.po)}</b> ${hPill(m.sd, m.status === 'done')}</td>
+        <td>${stPill(m.status)}${m.lines.length ? `<div class="lnz">${m.lines.map(l => `<span style="background:${LCOL[l]}2b">${l.replace('Line ', 'L')}</span>`).join('')}</div>` : ''}</td>
+        <td><div style="display:flex;gap:6px;align-items:center"><div class="bar" style="flex:1;height:8px"><i style="width:${m.pc}%;background:${m.p.dot}"></i></div><b class="num" style="width:34px;text-align:right">${m.pc}%</b></div><small style="color:var(--mute)" class="num">${fmt(m.pk)} / ${fmt(m.p.tot)}</small></td>
+        <td class="r num"><b style="font-size:14px">${fmt(m.sisa)}</b></td><td class="r num"><b>${m.sisaC}</b><small style="color:var(--mute)"> / ${m.p.n}</small></td>
+        <td class="r num">${m.today ? `<b style="color:var(--ok)">+${fmt(m.today)}</b>` : '<span style="color:var(--mute)">0</span>'}</td>
+        <td class="r num" style="white-space:nowrap">${m.sisa ? `<b>${fmt(m.req)}</b> <small style="color:var(--mute)">/ ${fmt(m.rate)}</small>` : '—'}</td><td>${rkPill(m)}</td></tr>`).join('')}
+      </tbody></table></div></div>`;
+  } else if (MG.sv === 'b') {
+    const cols = [['Minggu ini · ≤ H-3', m => m.sd <= 3, '#c94a4a', '#fff4f4'], ['H-4 s/d H-7', m => m.sd > 3 && m.sd <= 7, '#a86d14', '#fff8ec'], ['> H-7', m => m.sd > 7, '#5b6be0', '#f4f6fe']];
+    body = `<div class="kban">${cols.map(([t, fn, c, bg]) => { const xs = ms.filter(fn); return `<div class="kcol" style="background:${bg}"><div class="kch" style="color:${c}"><b>${t}</b><span>${xs.length} PO · sisa ${fmt(sum(xs, m => m.sisa))} pcs</span></div>
+      <div class="kcs">${xs.map(m => `<div class="kc" style="--pc:${m.p.dot}" onclick="MG.tab='ctn';MG.ks={k:'po',v:'${m.p.id}'};renderMg()">
+        <div class="r1"><b>PO ${m.p.po}</b>${hPill(m.sd, m.status === 'done')}</div>
+        <div class="r2"><small>✈ ${m.p.dest} · ${shipLbl(m.p.po)}</small></div>
+        <div class="r5">${(() => { const ws = m.p.ws.map(w => WSM[w]), scs = [...new Set(ws.map(w => w.sc))]; return `<span>${ws.length > 1 ? ws.length + ' WS' : 'WS ' + ws[0].ws}</span><span>${scs.map(c => c + ' · ' + ws.find(w => w.sc === c).style).join(', ')}</span><span>${ws.map(w => dot(w.hex, 7) + ' ' + w.color).join(' ')}</span>`; })()}</div>
+        <div class="r3"><div class="ring" style="--v:${m.pc};--rc:${m.p.dot}"><span>${m.pc}%</span></div>
+          <div class="kn"><div><b class="num">${fmt(m.sisa)}</b><small>pcs lagi</small></div><div><b class="num">${m.sisaC}</b><small>karton lagi</small></div><div><b class="num" style="color:${m.today ? 'var(--ok)' : 'var(--mute)'}">${m.today ? '+' + fmt(m.today) : '0'}</b><small>hari ini</small></div></div></div>
+        <div class="r6"><span class="wl">WIP</span>${(() => { const ls = LINES.map(l => [l.id, salPL(l.id, m.p.id)]).filter(([, v]) => v > 0); return ls.map(([l, v]) => `<span class="wc" style="background:${LCOL[l]}2b">${l.replace('Line ', 'L')} <b>${fmt(v)}</b></span>`).join('') + `<span class="wt">= <b>${fmt(m.wip)}</b> pcs</span>` || '<em>tidak ada WIP</em>'; })()}</div>
+        <div class="r4">${stPill(m.status)} ${m.lines.length ? '<small style="color:var(--mute)">di</small> ' : ''}${m.lines.map(l => `<span class="ln" style="background:${LCOL[l]}2b">${l.replace('Line ', 'L')}</span>`).join('')}</div></div>`).join('') || '<div class="empty-st">Tidak ada PO</div>'}</div></div>`; }).join('')}</div>`;
+  } else {
+    body = `<div class="mcard bx" style="flex:1"><div class="chd"><b>Progress PO vs target</b><div class="leg"><span><i style="background:#7c8cf0"></i>Sudah packing</span><span><i style="background:#e9ecf2"></i>Sisa</span><span><i style="background:#c94a4a;width:3px"></i>Target hari ini</span></div></div>
+      <div class="scroll gch" style="flex:1;min-height:0">${ms.map(m => { const st0 = m.p.start, tot = Math.max(1, (10 - st0) + m.sd), tgt = Math.min(100, Math.round((10 - st0 + 1) / (tot + 1) * 100));
+        return `<div class="gr"><div class="gl"><b>${m.p.po}</b> ${hPill(m.sd, m.status === 'done')}<small>${m.p.dest.split(' · ')[0]} · ${shipLbl(m.p.po)}</small></div>
+          <div class="gb"><div class="gfill" style="width:${m.pc}%;background:${m.p.dot}"></div><div class="gt" style="left:${tgt}%" title="Target hari ini ${tgt}%"></div><span class="gp">${m.pc}%</span></div>
+          <div class="gs"><b class="num">${fmt(m.sisa)}</b> pcs · <b class="num">${m.sisaC}</b> ktn lagi</div>
+          <div class="gx">${m.status === 'run' ? `<span class="dotrun"></span>${m.lines.map(l => l.replace('Line ', 'L')).join(', ')} <b class="num" style="color:var(--ok)">+${m.today}</b>` : `<span style="color:var(--mute)">${ST[m.status][0]}</span>`}</div>
+          <div>${rkPill(m)}</div></div>`; }).join('')}</div></div>`;
+  }
+  $('#mgB').innerHTML = `<div style="display:flex;align-items:center;gap:10px;flex:none"><b style="font-size:13px">Ringkasan produksi packing</b><span style="font-size:11.5px;color:var(--mute)">per ${dm(now())} ${hm(now())}</span>${opt}</div>
+    <div class="mkpi" style="grid-template-columns:repeat(5,1fr)">${kpi.map(([l, v, s, bg, c]) => `<div class="mk" style="background:${bg}"><small>${l}</small><b class="num" style="color:${c}">${v}</b><span>${s}</span></div>`).join('')}</div>${body}`;
+}
+
+/* ---- Data detail ---- */
+function mgDetRows() {
+  const [a, b] = mgRange(), ag = {};
+  TX.filter(x => x.type === 'scan' && !x.undone && x.t >= a && x.t < b && (!MG.line || x.line === MG.line) && (!MG.pl || x.pl === MG.pl) && mgQ(x)).forEach(x => {
+    const d = ymd(x.t), k = [d, x.line, x.pl, x.w, x.ctn, x.size].join('|');
+    const r = ag[k] || (ag[k] = { d, line: x.line, pl: x.pl, w: x.w, ctn: x.ctn, size: x.size, qty: 0, last: 0 }); r.qty += x.qty; r.last = Math.max(r.last, x.t); });
+  return Object.values(ag).sort((p, q) => q.last - p.last);
+}
+function mgDet() {
+  const rows = mgDetRows(), P = pager('mgdet', rows, 'renderMg', 11);
+  $('#mgB').innerHTML = mgFlt({ date: 1, line: 1, pl: 1, q: 1, exp: 'mgExpDet' }) + `
+    <div class="mcard" style="flex:1;min-height:0"><div class="scroll" style="flex:1;min-height:0"><table class="tbl mtb"><thead><tr><th>Tanggal</th><th>Line</th><th>PO · WS</th><th>Color · style</th><th>Karton</th><th>Size</th><th class="r">Qty</th><th>Input terakhir</th></tr></thead><tbody>
+    ${P.rows.map(r => `<tr><td class="num"><b>${dm(D0(r.d))}</b></td><td>${lcp(r.line)}</td><td><b>${WSM[r.w].po}</b><div><small style="color:var(--mute)">WS ${r.w}</small></div></td><td><div style="font-weight:600">${dot(WSM[r.w].hex, 8)} ${WSM[r.w].color}</div><small style="color:var(--mute)">${WSM[r.w].sc} · ${WSM[r.w].style}</small></td><td><b>#${r.ctn}</b></td><td><b>${r.size}</b></td><td class="r num"><b>${r.qty}</b></td><td class="num" style="color:var(--mute)">${hm(r.last)}</td></tr>`).join('') || '<tr><td colspan=8 class="empty-st">Tidak ada data</td></tr>'}
+    </tbody></table></div>
+    <div class="foot"><div class="info"><b>${fmt(rows.length)} baris · ${fmt(sum(rows, r => r.qty))} pcs</b> · ${dm(D0(MG.from))}–${dm(D0(MG.to))} · qty bersih (sudah dikurangi undo)</div>${P.html}</div></div>`;
+}
+function csvDl(name, head, rows) {
+  const csv = '﻿' + [head, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n');
+  const el = document.createElement('a'); el.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); el.download = name; el.click();
+  toast(`⤓ ${rows.length} baris diexport`);
+}
+function mgExpDet() {
+  csvDl(`detail_input_${MG.from}_sd_${MG.to}.csv`, ['Tanggal', 'Line', 'PO', 'Destinasi', 'Worksheet', 'Style', 'Nama Style', 'Color', 'Karton', 'Size', 'Qty'],
+    mgDetRows().map(r => { const w = WSM[r.w]; return [r.d, r.line, w.po, PLM[r.pl].dest, w.ws, w.sc, w.style, w.color, r.ctn, r.size, r.qty]; }));
+}
+
+/* ---- Riwayat ---- */
+function mgHistRows() {
+  const [a, b] = mgRange();
+  return TX.filter(x => ['rcv', 'scan', 'undo', 'switch', 'swpo'].includes(x.type) && x.t >= a && x.t < b && (!MG.type || x.type === MG.type) && (!MG.pl || x.pl === MG.pl || (x.w2 && WSM[x.w2].pl === MG.pl)) && (!MG.line || x.line === MG.line || x.to === MG.line) && mgQ(x)).sort((p, q) => q.t - p.t);
+}
+function mgHist() {
+  const xs = mgHistRows(), P = pager('mghist', xs, 'renderMg', 11), cnt = t => sum(xs.filter(x => x.type === t), x => x.qty);
+  $('#mgB').innerHTML = mgFlt({ date: 1, type: 1, line: 1, pl: 1, q: 1, exp: 'mgExpHist' }) + `
+    <div class="mcard" style="flex:1;min-height:0"><div class="scroll" style="flex:1;min-height:0"><table class="tbl mtb"><thead><tr><th>Waktu</th><th>Jenis</th><th>Line</th><th>PO · WS · color · style</th><th>Karton / ke</th><th>Size</th><th class="r">Qty</th><th>Status</th></tr></thead><tbody>
+    ${P.rows.map(x => `<tr class="${x.undone ? 'x' : ''}"><td class="num" style="white-space:nowrap">${dtm(x.t)}</td><td>${typB(x.type)}</td>
+      <td style="white-space:nowrap">${x.type === 'switch' ? lcp(x.line) + ' <span style="color:var(--mute)">→</span> ' + lcp(x.to) : lcp(x.line)}</td>
+      <td>${poWs(x.w)}</td><td>${x.type === 'swpo' ? `<span style="color:var(--mute)">→</span> <b>PO ${WSM[x.w2].po}</b><div><small style="color:var(--mute)">WS ${x.w2} · ${WSM[x.w2].color}</small></div>` : x.ctn ? '<b>#' + x.ctn + '</b>' : '<span style="color:var(--mute)">—</span>'}</td>
+      <td><b>${x.size}</b></td><td class="r num"><b style="color:${x.type === 'undo' ? 'var(--bad)' : 'inherit'}">${x.type === 'undo' ? '−' : ''}${x.qty}</b></td>
+      <td style="font-size:11.5px;color:var(--mute);white-space:nowrap">${x.undone ? 'di-undo ' + dm(x.undone) + ' ' + hm(x.undone) : ''}</td></tr>`).join('') || '<tr><td colspan=8 class="empty-st">Tidak ada transaksi</td></tr>'}
+    </tbody></table></div>
+    <div class="foot"><div class="info"><b>${fmt(xs.length)} transaksi</b> · WIP masuk ${fmt(cnt('rcv'))} · Input ${fmt(cnt('scan'))} · Undo ${fmt(cnt('undo'))} · Transfer ${fmt(cnt('switch'))} · Switch ${fmt(cnt('swpo'))} pcs</div>${P.html}</div></div>`;
+}
+function mgExpHist() {
+  csvDl(`riwayat_packing_${MG.from}_sd_${MG.to}.csv`, ['Tanggal', 'Jam', 'Jenis', 'Line', 'Ke Line', 'PO', 'Worksheet', 'Style', 'Nama Style', 'Color', 'Karton', 'Ke PO/WS (switch)', 'Size', 'Qty', 'Status'],
+    mgHistRows().map(x => { const w = WSM[x.w]; return [ymd(x.t), hm(x.t), TYPN[x.type], x.line, x.to || '', w.po, w.ws, w.sc, w.style, w.color, x.ctn || '', x.w2 ? 'PO ' + WSM[x.w2].po + ' WS ' + x.w2 : '', x.size, x.type === 'undo' ? -x.qty : x.qty, x.undone ? 'di-undo' : '']; }));
+}
+
+/* ---- WIP line ---- */
+const WK = ['awal', 'rcv', 'inp', 'undo', 'tin', 'tout', 'sin', 'sout', 'akhir'];
+function wipDay(day, bySize) {
+  const a = D0(day), b = a + 86400000, m = {};
+  const g = (l, w, s) => { const k = l + '|' + w + (bySize ? '|' + s : ''); return m[k] || (m[k] = { l, w, s: bySize ? s : '', awal: 0, rcv: 0, inp: 0, undo: 0, tin: 0, tout: 0, sin: 0, sout: 0 }); };
+  LINES.forEach(L => Object.keys(W[L.id]).forEach(w => WSM[w].sz.forEach(s => { g(L.id, w, s).awal += W[L.id][w][s].awal; })));
+  TX.filter(x => x.t < b).forEach(x => {
+    const pre = x.t < a, add = (l, w, k, q) => { const r = g(l, w, x.size); if (pre) r.awal += (k === 'inp' || k === 'tout' || k === 'sout' ? -q : q); else r[k] += q; };
+    if (x.type === 'rcv') add(x.line, x.w, 'rcv', x.qty);
+    else if (x.type === 'scan') add(x.line, x.w, 'inp', x.qty);
+    else if (x.type === 'undo') add(x.line, x.w, 'undo', x.qty);
+    else if (x.type === 'switch') { add(x.line, x.w, 'tout', x.qty); add(x.to, x.w, 'tin', x.qty); }
+    else if (x.type === 'swpo') { add(x.line, x.w, 'sout', x.qty); add(x.line, x.w2, 'sin', x.qty); }
+  });
+  return Object.values(m).map(r => (r.akhir = r.awal + r.rcv - r.inp + r.undo + r.tin - r.tout + r.sin - r.sout, r));
+}
+const wAny = r => WK.some(k => r[k]);
+const wTot = xs => Object.fromEntries(WK.map(k => [k, sum(xs, r => r[k])]));
+const wIn = t => t.rcv + t.undo + t.tin + t.sin, wOut = t => t.inp + t.tout + t.sout;
+function mgWipRows() {
+  MG.wd = MG.wd || '2026-12-10';
+  return wipDay(MG.wd).filter(r => wAny(r) && (!MG.line || r.l === MG.line) && (!MG.pl || WSM[r.w].pl === MG.pl) && mgQ({ w: r.w, line: r.l }));
+}
+function mgWip(tg = '#mgB', rf = 'renderMg') {
+  const sm = tg !== '#mgB';
+  const rows = mgWipRows(), d = MG.wd, prev = ymd(D0(d) - 86400000), T = wTot(rows);
+  const lines = LINES.map(l => l.id).filter(l => rows.some(r => r.l === l));
+  const chips = t => `<div class="wch"><span class="c0" title="Saldo awal">${fmt(t.awal)}</span><span class="c1" title="Masuk: WIP masuk + undo + transfer/switch masuk">▲ ${fmt(wIn(t))}</span><span class="c2" title="Keluar: input packing + transfer/switch keluar">▼ ${fmt(wOut(t))}</span></div>`;
+  const body = `<div class="wcols">` + lines.map(l => { const xs = rows.filter(r => r.l === l), lt = wTot(xs), pls = [...new Set(xs.map(r => WSM[r.w].pl))].sort((a, b) => PLM[a].po.localeCompare(PLM[b].po));
+    return `<div class="wcol"><div class="wlhd" style="--lc:${LCOL[l]}"><b>${l}</b><span class="num">${fmt(lt.akhir)}</span></div>
+      ${pls.map(pl => { const p = PLM[pl], t = wTot(xs.filter(r => WSM[r.w].pl === pl));
+        return `<button class="wcd" onclick="wipModal('${l}','${pl}')"><small>PO</small><b class="wpn">${p.po}</b><small>WIP</small><b class="wbig num">${fmt(t.akhir)}</b>${chips(t)}</button>`; }).join('')}</div>`; }).join('') + `</div>`;
+  $(tg).innerHTML = `<div class="mflt ${sm ? 'sm' : ''}">
+      <span style="font-size:11px;color:var(--mute)">Tanggal</span><input type="date" class="inp" style="width:140px;height:34px" value="${d}" min="2026-12-04" max="2026-12-10" onchange="MG.wd=this.value||'2026-12-10';${rf}()">
+      <div class="seg"><button onclick="MG.wd='${prev < '2026-12-04' ? '2026-12-04' : prev}';${rf}()">‹ Kemarin</button><button onclick="MG.wd='2026-12-10';${rf}()">Hari ini</button></div>
+      <select class="sel" onchange="MG.line=this.value;${rf}()"><option value="">Semua line</option>${LINES.map(l => `<option ${MG.line === l.id ? 'selected' : ''}>${l.id}</option>`).join('')}</select>
+      <select class="sel" onchange="MG.pl=this.value;${rf}()"><option value="">Semua PO</option>${PLS.map(p => `<option value="${p.id}" ${MG.pl === p.id ? 'selected' : ''}>PO ${p.po}</option>`).join('')}</select>
+      <label class="csearch" style="height:34px;flex:1;--c:var(--pri)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="wQ" style="width:100%" value="${esc(MG.q || '')}" placeholder="Cari PO, WS, style, color…" autocomplete="off" oninput="MG.q=this.value;mgKeep('wQ','${rf}')"></label>
+      ${sm ? '' : '<button class="btn pri sm" style="height:34px" onclick="mgExpWip()">⤓ Export Excel (CSV)</button>'}</div>
+    ${sm ? `<div class="wleg"><span>Total WIP ${dm(D0(d))}: <b class="num">${fmt(T.akhir)}</b> pcs</span><span><i class="c0"></i>Awal</span><span><i class="c1"></i>▲ Masuk</span><span><i class="c2"></i>▼ Keluar</span><span style="margin-left:auto;color:var(--mute)">Klik kartu untuk detail</span></div>` : `<div class="wleg"><span>Total WIP ${dm(D0(d))}: <b class="num">${fmt(T.akhir)}</b> pcs</span><span><i class="c0"></i>Saldo awal (= akhir ${dm(D0(d) - 86400000)})</span><span><i class="c1"></i>▲ Masuk: WIP masuk, undo, transfer/switch masuk</span><span><i class="c2"></i>▼ Keluar: input packing, transfer/switch keluar</span><span style="margin-left:auto;color:var(--mute)">Klik kartu untuk detail</span></div>`}
+    <div class="scroll" style="flex:1;min-height:0">${lines.length ? body : '<div class="empty-st">Tidak ada WIP</div>'}</div>`;
+}
+function wipModal(l, pl) {
+  const p = PLM[pl], rows = wipDay(MG.wd, true).filter(r => r.l === l && WSM[r.w].pl === pl && wAny(r)), t = wTot(rows);
+  const a = D0(MG.wd), tx = TX.filter(x => x.t >= a && x.t < a + 86400000 && ['rcv', 'scan', 'undo', 'switch', 'swpo'].includes(x.type) && ((x.line === l && (x.pl === pl || (x.w2 && WSM[x.w2].pl === pl))) || (x.to === l && x.pl === pl))).sort((x, y) => y.t - x.t);
+  const cell = (k, v) => { if (!v && k !== 'awal' && k !== 'akhir') return '<td class="r num" style="color:#c5cad4">·</td>'; const neg = ['inp', 'tout', 'sout'].includes(k), pos = ['rcv', 'undo', 'tin', 'sin'].includes(k);
+    return `<td class="r num ${k === 'awal' || k === 'akhir' ? 'wb' : ''}" style="${neg ? 'color:var(--bad)' : pos ? 'color:var(--ok)' : ''}">${neg ? '−' : pos ? '+' : ''}${fmt(v)}</td>`; };
+  const wss = [...new Set(rows.map(r => r.w))];
+  const tbl = wss.map(w => { const m = WSM[w], xs = rows.filter(r => r.w === w).sort((x, y) => m.sz.indexOf(x.s) - m.sz.indexOf(y.s)), st = wTot(xs);
+    return `<tr class="wlh"><td>${dot(m.hex, 8)} <b>${m.color}</b> <small style="color:var(--mute)">WS ${w} · ${m.sc} ${m.style}</small></td>${WK.map(k => `<td class="r num"><b>${fmt(st[k])}</b></td>`).join('')}</tr>` +
+      xs.map(r => `<tr><td style="padding-left:24px"><b>${r.s}</b></td>${WK.map(k => cell(k, r[k])).join('')}</tr>`).join(''); }).join('');
+  const sm = [['Saldo awal', fmt(t.awal), ''], ['WIP masuk', fmt(t.rcv), '+'], ['Input packing', fmt(t.inp), '−'], ['Undo', fmt(t.undo), '+'], ['Transfer', (t.tin - t.tout > 0 ? '+' : '') + fmt(t.tin - t.tout), '±'], ['Switch PO', (t.sin - t.sout > 0 ? '+' : '') + fmt(t.sin - t.sout), '±'], ['Saldo akhir', fmt(t.akhir), '=']];
+  modal(`WIP ${l} · PO ${p.po}`, `${dm(a)} · ✈ ${p.dest} · ${p.ws.length} WS`,
+    `<div class="wipsum">${sm.map(([lb, v, sg], i) => `${i ? `<span class="wop">${sg}</span>` : ''}<div class="${i === 0 || i === 6 ? 'big' : ''}"><small>${lb}</small><b class="num">${v}</b></div>`).join('')}</div>
+    <div class="ttl" style="margin:14px 0 6px">Per WS · size</div>
+    <table class="tbl wtbl"><thead><tr><th>WS / size</th><th class="r">Awal</th><th class="r">WIP masuk</th><th class="r">Input</th><th class="r">Undo</th><th class="r">Trf masuk</th><th class="r">Trf keluar</th><th class="r">Sw masuk</th><th class="r">Sw keluar</th><th class="r">Akhir</th></tr></thead><tbody>${tbl}</tbody></table>`, 980);
+}
+function mgExpWip() {
+  csvDl(`wip_line_${MG.wd}.csv`, ['Tanggal', 'Line', 'PO', 'Worksheet', 'Style', 'Nama Style', 'Color', 'Size', 'Saldo awal', 'WIP masuk', 'Input packing', 'Undo', 'Transfer masuk', 'Transfer keluar', 'Switch masuk', 'Switch keluar', 'Saldo akhir'],
+    wipDay(MG.wd, true).filter(r => wAny(r) && (!MG.line || r.l === MG.line) && (!MG.pl || WSM[r.w].pl === MG.pl) && mgQ({ w: r.w, line: r.l })).map(r => { const m = WSM[r.w]; return [MG.wd, r.l, m.po, m.ws, m.sc, m.style, m.color, r.s, r.awal, r.rcv, r.inp, r.undo, r.tin, r.tout, r.sin, r.sout, r.akhir]; }));
+}
+
+/* ---- Karton ---- */
+function mgKIdx() {
+  if (MG._ix) return MG._ix;
+  const ix = PLS.map(p => ({ k: 'po', v: p.id, t: 'PO ' + p.po, s: `${p.ws.length} WS · ${p.dest}`, key: [p.po, p.dest].join(' ') }));
+  Object.values(WSM).forEach(w => ix.push({ k: 'ws', v: w.id, t: 'WS ' + w.ws, s: `PO ${w.po} · ${w.sc} ${w.style} · ${w.color}`, key: [w.ws, w.po, w.color].join(' ') }));
+  [...new Set(Object.values(WSM).map(w => w.sc))].forEach(sc => { const ws = Object.values(WSM).filter(w => w.sc === sc); ix.push({ k: 'st', v: sc, t: sc + ' · ' + ws[0].style, s: `${ws.length} WS di ${new Set(ws.map(w => w.po)).size} PO`, key: [sc, ws[0].style].join(' ') }); });
+  return MG._ix = ix;
+}
+function mgKPick(k, v) { MG.ks = { k, v }; MG.kq = ''; renderMg(); }
+function mgCtn() {
+  const t0 = D0('2026-12-10'), today = TX.filter(x => x.type === 'scan' && !x.undone && x.t >= t0);
+  const noIn = PLS.filter(p => packed(p.id) < p.tot && !today.some(x => x.pl === p.id)).sort((a, b) => shipDays(a.po) - shipDays(b.po));
+  const urg = PLS.filter(p => shipDays(p.po) <= 7 && packed(p.id) < p.tot).sort((a, b) => shipDays(a.po) - shipDays(b.po));
+  if (!MG.ks) MG.ks = { k: 'po', v: (urg[0] || PLS[0]).id };
+  const f = MG.kf || 'all', q = (MG.kq || '').trim().toLowerCase();
+  const KN = { po: 'PO', ws: 'WS', st: 'Style' };
+  const hits = q ? mgKIdx().filter(e => e.key.toLowerCase().includes(q) || e.t.toLowerCase().includes(q)).slice(0, 8) : [];
+  // hasil yang dipilih
+  const S = MG.ks; let groups;
+  if (S.k === 'po') groups = [[S.v, null]];
+  else if (S.k === 'ws') groups = [[WSM[S.v].pl, [S.v]]];
+  else { const m = {}; Object.values(WSM).filter(w => w.sc === S.v).forEach(w => (m[w.pl] = m[w.pl] || []).push(w.id)); groups = Object.entries(m); }
+  const selLbl = S.k === 'po' ? 'PO ' + PLM[S.v].po : S.k === 'ws' ? `WS ${S.v} · ${WSM[S.v].color} (PO ${WSM[S.v].po})` : `Style ${S.v} · ${Object.values(WSM).find(w => w.sc === S.v).style}`;
+  const st = c => cfull(c) ? 'full' : csum(c) > 0 ? 'part' : 'empty';
+  const allC = groups.flatMap(([pl, ws]) => PLM[pl].c.filter(c => !ws || c.slots.some(x => ws.includes(x.w))));
+  const cnt = k => allC.filter(c => st(c) === k).length;
+  const sec = groups.map(([pl, ws]) => { const p = PLM[pl], cs = p.c.filter(c => (!ws || c.slots.some(x => ws.includes(x.w))) && (f === 'all' || st(c) === f));
+    const pk = ws ? sum(ws, w => packed(pl, w)) : packed(pl), tt = ws ? sum(ws, w => need(pl, w)) : p.tot;
+    return `<div class="ksec"><div class="ksh"><b>PO ${p.po}</b>${ws ? `<span>${ws.map(w => `${dot(WSM[w].hex, 7)} WS ${w} · ${WSM[w].color}`).join(' &nbsp; ')}</span>` : `<span>${p.ws.length} WS</span>`}<span>✈ ${p.dest}</span><span>${shipLbl(p.po)} ${hPill(shipDays(p.po), packed(pl) >= p.tot)}</span><span class="num" style="margin-left:auto"><b>${fmt(pk)}</b>/${fmt(tt)} pcs · ${pct(pk, tt)}%</span></div>
+      <div class="cgr ldg mgg">${cs.map(c => { const t = csum(c), T = ctot(c), k = st(c), dts = p.ws.length > 1 ? `<span class="dts">${cws(c).map(w => `<span style="background:${WSM[w].hex}"></span>`).join('')}</span>` : '';
+        return `<button class="ck ${k === 'empty' ? '' : k}" onclick="ctnModal('${pl}',${c.n - 1})" title="${c.type}">#${c.n}<small>${k === 'full' ? '✓ full' : t ? t + '/' + T : 'kosong'}</small>${dts}${k === 'part' ? `<i style="width:${pct(t, T)}%"></i>` : ''}</button>`; }).join('') || '<div class="empty-st" style="grid-column:1/-1">Tidak ada karton di filter ini</div>'}</div></div>`; }).join('');
+  const chip = (p, extra, cls) => `<button class="nchip ${cls}" onclick="mgKPick('po','${p.id}')"><b>${p.po}</b>${extra}</button>`;
+  $('#mgB').innerHTML = `<div class="knot">
+      <div class="nbox nb1"><div class="nh">⚠ Belum ada input hari ini <span>${noIn.length} PO</span></div><div class="nl">${noIn.map(p => chip(p, ` ${hPill(shipDays(p.po))} <small>${pct(packed(p.id), p.tot)}%</small>`, '')).join('') || '<em>Semua PO aktif sudah ada input hari ini</em>'}</div></div>
+      <div class="nbox nb2"><div class="nh">⏰ Mendekati shipment (≤ H-7) belum full <span>${urg.length} PO</span></div><div class="nl">${urg.map(p => chip(p, ` ${hPill(shipDays(p.po))} <small style="color:var(--bad)">−${fmt(p.tot - packed(p.id))}</small>`, '')).join('') || '<em>Tidak ada</em>'}</div></div></div>
+    <div class="ksrch"><div class="kwrap"><label class="csearch" style="height:38px;--c:var(--pri)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="kQ" style="width:100%" value="${esc(MG.kq || '')}" placeholder="Cari PO, worksheet, atau style…" autocomplete="off" oninput="MG.kq=this.value;mgKeep('kQ')" onkeydown="if(event.key==='Enter'&&MG._h0){mgKPick(MG._h0.k,MG._h0.v)}"></label>
+        ${q ? `<div class="kdd">${hits.map(e => `<button onmousedown="event.preventDefault();mgKPick('${e.k}','${e.v}')"><span class="kk k-${e.k}">${KN[e.k]}</span><b>${esc(e.t)}</b><small>${esc(e.s)}</small></button>`).join('') || '<div class="empty-st" style="padding:10px">Tidak ditemukan</div>'}</div>` : ''}</div>
+      <span class="ksel">Menampilkan: <b>${esc(selLbl)}</b></span>
+      <div class="fseg" style="--c:var(--pri);--cs:var(--pri2);margin-left:auto">${[['all', 'Semua', allC.length], ['full', 'Full', cnt('full')], ['part', 'Sebagian', cnt('part')], ['empty', 'Belum', cnt('empty')]].map(([k, l, c]) => `<button class="${f === k ? 'on' : ''}" onclick="MG.kf='${k}';renderMg()">${l}<span class="num">${c}</span></button>`).join('')}</div></div>
+    <div class="scroll" style="flex:1;min-height:0">${sec}</div>`;
+  MG._h0 = hits[0];
+}
+
+/* ================= ROLE & LOOP ================= */
+function setRole(r) {
+  ROLE = r; closeM();
+  document.querySelectorAll('#roleSeg button').forEach(b => b.classList.toggle('on', b.dataset.r === r));
+  const u = USERS[r]; $('#avI').textContent = u[0]; $('#avN').textContent = u[1]; $('#avR').textContent = u[2];
+  $('#ctx').textContent = { op: 'Operator · Line 3', ld: 'Leader · semua line', mg: 'Manager · report' }[r];
+  $('#dev').classList.toggle('wide', r === 'mg');
+  ({ op: buildOp, ld: buildLd, mg: buildMg })[r]();
+  fit();
+}
+document.querySelectorAll('#roleSeg button').forEach(b => b.onclick = () => setRole(b.dataset.r));
+function refreshOthers() { if (ROLE === 'ld') renderLdLeft(); }
+function fit() {
+  const d = $('#dev'), w = d.offsetWidth, h = d.offsetHeight, m = innerWidth <= w + 4 && innerHeight <= h + 4 ? 0 : 24;
+  const s = Math.min((innerWidth - m * 2) / w, (innerHeight - m * 2) / h, 1.35);
+  d.style.transform = `scale(${s})`; d.style.marginTop = m + 'px';
+  d.style.borderRadius = m ? '' : '0';
+}
+addEventListener('resize', fit);
+setInterval(() => { const d = new Date(now()); $('#clk').textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()); }, 1000);
+setInterval(() => {
+  const l = LINES[ri(0, 5)]; if (l.id === OP.line && ROLE === 'op') return;
+  const pls = LPL[l.id].filter(id => !NOIN.includes(PLM[id].po)); fillBatch(l.id, pls[ri(0, pls.length - 1)], ri(1, 3), now(), l.op);
+  if (ROLE === 'op') renderOp(); else if (ROLE === 'ld') { renderLdLeft(); if (LD.tab === 'wip' && !$('#ov').classList.contains('on') && document.activeElement?.id !== 'wQ') { const sc = $('#ldB .scroll'), y = sc ? sc.scrollTop : 0; renderLdRight(); const n = $('#ldB .scroll'); if (n) n.scrollTop = y; } }
+  else if (ROLE === 'mg' && !$('#ov').classList.contains('on') && !(document.activeElement && document.activeElement.closest('#mgB') && /INPUT|SELECT/.test(document.activeElement.tagName))) { const sc = $('#mgB .scroll'), y = sc ? sc.scrollTop : 0; renderMg(); const n = $('#mgB .scroll'); if (n) n.scrollTop = y; }
+}, 6000);
+document.addEventListener('click', e => { if (ROLE === 'op' && !e.target.closest('input,select,.ov')) setTimeout(focusScan, 0); });
+setRole('op');
+</script>
+</body>
+</html>
