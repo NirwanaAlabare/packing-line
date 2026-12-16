@@ -15,7 +15,7 @@ export default function ActiveCarton({ op }: { op: OperatorState }) {
 
   if (!c) {
     return (
-      <div className="card shrink-0 px-3 py-2.5">
+      <div data-guide="active" className="card shrink-0 px-3 py-2.5">
         <div className="p-2 text-center text-mute">{p.c.length ? 'Semua karton PO ini sudah full 🎉' : 'Belum ada packing list untuk PO ini'}</div>
       </div>
     )
@@ -30,7 +30,7 @@ export default function ActiveCarton({ op }: { op: OperatorState }) {
   const cols = p.sz.filter((s) => c.slots.some((x) => x.s === s))
 
   return (
-    <div className="card flex shrink-0 flex-col gap-[9px] px-3 py-2.5">
+    <div data-guide="active" className="card flex shrink-0 flex-col gap-[9px] px-3 py-2.5">
       {c.del && (
         <div className="rounded-[10px] border border-dashed border-[#efb3ba] bg-[#fff4f5] px-3 py-1.5 text-[12px] font-medium text-[#b84652]">
           Karton #{c.n} ini sudah dihapus dari packing list. Isinya tetap ditampilkan, tapi tidak bisa diisi lagi.
@@ -85,7 +85,7 @@ export default function ActiveCarton({ op }: { op: OperatorState }) {
           gridTemplateColumns: `var(--lw) repeat(${cols.length},minmax(52px,1fr))`,
           minWidth: `calc(var(--lw) + ${cols.length * 57}px)`,
           gridTemplateRows: `16px repeat(${rows.length},1fr)`,
-          height: rows.length > 1 ? 16 + rows.length * 60 + rows.length * 5 : 104,
+          height: rows.length > 1 ? 16 + rows.length * 76 + rows.length * 5 : 120,
         }}
       >
         <span />
@@ -96,8 +96,10 @@ export default function ActiveCarton({ op }: { op: OperatorState }) {
         ))}
         {rows.map((w) => {
           const x = WSM[w]
+          // mode "Hanya WS lain": baris ini tidak ikut terisi saat scan -> diredupkan
+          const off = op.mode !== 'set' && op.modeWs.includes(w) && op.mode !== w
           return [
-            <div key={w} className="flex min-w-0 flex-col justify-center rounded-[10px] bg-soft px-[9px]">
+            <div key={w} className={cn('flex min-w-0 flex-col justify-center rounded-[10px] bg-soft px-[9px]', off && 'opacity-40')}>
               <b className="flex items-center gap-1.5 overflow-hidden text-[12.5px] whitespace-nowrap">
                 <ColorDot color={x.hex} size={10} />
                 {x.color}
@@ -113,7 +115,7 @@ export default function ActiveCarton({ op }: { op: OperatorState }) {
               const y = c.slots[si]
               const wip = sal(line, w, s)
               const full = y.f >= y.t
-              const fl = flash && flash.si === si ? flash : null
+              const fl = flash && flash.sis.includes(si) ? flash : null
               return (
                 <div
                   // key berubah saat di-flash supaya animasinya diputar ulang
@@ -122,7 +124,7 @@ export default function ActiveCarton({ op }: { op: OperatorState }) {
                   className={cn(
                     'relative flex flex-col items-center justify-center gap-1 overflow-hidden rounded-[10px] border-[1.5px] border-transparent p-0.5',
                     full ? 'bg-[#e8f6f0]' : 'bg-(--cb)',
-                    !full && wip <= 0 && 'opacity-50',
+                    off ? 'opacity-30' : !full && wip <= 0 && 'opacity-50',
                     fl?.kind === 'flash' && 'animate-flash',
                     fl?.kind === 'shake' && 'animate-shake',
                   )}
@@ -136,6 +138,11 @@ export default function ActiveCarton({ op }: { op: OperatorState }) {
                   <span className="text-[9.5px] text-ink2">
                     WIP <b className="num">{fmt(wip)}</b>
                   </span>
+                  {y.barcode && (
+                    <span className="num max-w-[calc(100%-6px)] truncate rounded-md bg-white/90 px-1.5 py-[2px] text-[11px] leading-none font-semibold tracking-[.02em] text-ink2" title={'Barcode ' + y.barcode}>
+                      {y.barcode}
+                    </span>
+                  )}
                 </div>
               )
             }),

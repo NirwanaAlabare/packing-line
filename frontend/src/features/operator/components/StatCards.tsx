@@ -36,7 +36,7 @@ export default function StatCards({ line, pl, onOpen }: Props) {
   ]
 
   return (
-    <div className="grid shrink-0 grid-cols-2 gap-2 sm:grid-cols-[1.7fr_1fr_1fr]">
+    <div data-guide="stats" className="grid shrink-0 grid-cols-2 gap-2 sm:grid-cols-[1.7fr_1fr_1fr]">
       {cards.map((c, idx) => (
         <button
           key={c.k}

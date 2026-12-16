@@ -87,7 +87,7 @@ func (r *Repository) WipSince(ctx context.Context, username string) ([]WipRow, e
 			-- output rfts line ini
 			SELECT 'rcv' AS k, po_id, so_det_id, COUNT(*) AS q
 			FROM %[1]s.output_rfts_packing_po
-			WHERE created_by_username = ? AND `+sinceSQL+` AND alokasi = 'po' AND status = 'NORMAL'
+			WHERE created_by_line = ? AND `+sinceSQL+` AND alokasi = 'po' AND status = 'NORMAL'
 			GROUP BY po_id, so_det_id
 			UNION ALL
 			-- transfer WIP masuk ke line ini
@@ -124,7 +124,7 @@ func (r *Repository) WipSince(ctx context.Context, username string) ([]WipRow, e
 			-- output rfts line ini yang masuk hari ini (hanya penanda, tidak mengubah saldo)
 			SELECT 'rtoday', po_id, so_det_id, COUNT(*)
 			FROM %[1]s.output_rfts_packing_po
-			WHERE created_by_username = ? AND created_at >= CURDATE() AND alokasi = 'po' AND status = 'NORMAL'
+			WHERE created_by_line = ? AND created_at >= CURDATE() AND alokasi = 'po' AND status = 'NORMAL'
 			GROUP BY po_id, so_det_id
 		) src
 		INNER JOIN %[2]s.ppic_master_so p ON p.id = src.po_id

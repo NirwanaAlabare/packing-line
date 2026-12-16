@@ -11,9 +11,12 @@ export const tokenStore = {
 
 export class ApiError extends Error {
   status: number
-  constructor(status: number, message: string) {
+  /** isi JSON balasan error (mis. index baris yang gagal) */
+  data: unknown
+  constructor(status: number, message: string, data: unknown = null) {
     super(message)
     this.status = status
+    this.data = data
   }
 }
 
@@ -23,7 +26,7 @@ export const setUnauthorizedHandler = (fn: (() => void) | null) => {
   onUnauthorized = fn
 }
 
-export async function api<T>(path: string, options: { method?: string; body?: unknown } = {}): Promise<T> {
+export async function api<T>(path: string, options: { method?: string; body?: unknown; signal?: AbortSignal } = {}): Promise<T> {
   const token = tokenStore.get()
   let res: Response
   try {
@@ -34,8 +37,11 @@ export async function api<T>(path: string, options: { method?: string; body?: un
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+      signal: options.signal,
     })
-  } catch {
+  } catch (e) {
+    // dibatalkan sendiri (pindah halaman / request baru): bukan tanda server mati
+    if (options.signal?.aborted) throw e
     setOnline(false)
     throw new ApiError(0, 'Tidak bisa terhubung ke server. Pastikan backend sudah jalan.')
   }
@@ -46,7 +52,7 @@ export async function api<T>(path: string, options: { method?: string; body?: un
   if (!res.ok) {
     if (res.status === 401 && token) onUnauthorized?.()
     const msg = data?.message ?? (res.status >= 500 ? 'Server sedang bermasalah, coba lagi' : `Gagal (${res.status})`)
-    throw new ApiError(res.status, msg)
+    throw new ApiError(res.status, msg, data)
   }
   return data as T
 }

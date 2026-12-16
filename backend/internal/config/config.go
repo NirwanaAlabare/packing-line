@@ -26,6 +26,9 @@ type Config struct {
 
 	// WIPStartDate = tanggal awal saldo WIP (YYYY-MM-DD). Kosong = hanya hari ini.
 	WIPStartDate string
+
+	// StaticDir = folder hasil build frontend (npm run build) yang ikut disajikan backend.
+	StaticDir string
 }
 
 // Load membaca .env (kalau ada) lalu environment variable.
@@ -49,6 +52,7 @@ func Load() (*Config, error) {
 		JWTTTL:     time.Duration(ttlHours) * time.Hour,
 
 		WIPStartDate: get("WIP_START_DATE", ""),
+		StaticDir:    get("STATIC_DIR", "../frontend/dist"),
 	}
 
 	if cfg.DBName == "" || cfg.DBUser == "" {

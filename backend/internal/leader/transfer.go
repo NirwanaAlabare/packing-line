@@ -30,7 +30,7 @@ func saldoSQL(withSoDet bool) string {
 		SELECT po_id, so_det_id, CAST(SUM(q) AS SIGNED) AS saldo FROM (
 			SELECT po_id, so_det_id, COUNT(*) AS q
 			FROM %[2]s.output_rfts_packing_po
-			WHERE created_by_username = ?` + f + ` AND ` + since + ` AND alokasi = 'po' AND status = 'NORMAL'
+			WHERE created_by_line = ?` + f + ` AND ` + since + ` AND alokasi = 'po' AND status = 'NORMAL'
 			GROUP BY po_id, so_det_id
 			UNION ALL
 			SELECT i.ppic_master_so_id, i.so_det_id, -COUNT(*)
@@ -83,20 +83,33 @@ type Line struct {
 // Lines: line dari output rfts packing (sejak tanggal awal saldo, walau belum punya akun)
 // + akun operator packing line (supaya line baru tetap bisa jadi tujuan transfer).
 // Collation diseragamkan karena di-UNION dari 2 database.
+// Line dari output dicari 2 tahap supaya cepat (index created_by_line, created_at, alokasi, status, ...):
+// 1) kandidat = line yang output terakhirnya >= tanggal awal (loose index scan, 1 lompatan per line),
+// 2) output alokasi PO NORMAL terbaru line itu >= tanggal awal (index dibaca dari yang terbaru, berhenti di baris pertama).
 func (r *Repository) Lines(ctx context.Context) ([]Line, error) {
 	rows, err := r.db.QueryContext(ctx, fmt.Sprintf(`
 		SELECT username, username FROM (
-			SELECT DISTINCT CONVERT(created_by_username USING utf8mb4) COLLATE utf8mb4_unicode_ci AS username
-			FROM %[2]s.output_rfts_packing_po
-			WHERE alokasi = 'po' AND status = 'NORMAL' AND created_by_username IS NOT NULL
-			  AND `+since+`
+			SELECT CONVERT(l.line USING utf8mb4) COLLATE utf8mb4_unicode_ci AS username
+			FROM (
+				SELECT created_by_line AS line
+				FROM %[2]s.output_rfts_packing_po
+				WHERE created_by_line IS NOT NULL
+				GROUP BY created_by_line
+				HAVING MAX(created_at) >= COALESCE(?, CURDATE())
+			) l
+			WHERE (
+				SELECT o.created_at FROM %[2]s.output_rfts_packing_po o
+				WHERE o.created_by_line = l.line AND o.alokasi = 'po' AND o.status = 'NORMAL'
+				ORDER BY o.created_at DESC
+				LIMIT 1
+			) >= COALESCE(?, CURDATE())
 			UNION
 			SELECT CONVERT(username USING utf8mb4) COLLATE utf8mb4_unicode_ci
 			FROM %[1]s.users
 			WHERE type = 'packingline' AND packingline_role = 'operator' AND deleted_at IS NULL
 		) x
 		WHERE username <> ''
-		ORDER BY username`, r.nds, r.sb), r.start)
+		ORDER BY username`, r.nds, r.sb), r.start, r.start)
 	if err != nil {
 		return nil, err
 	}

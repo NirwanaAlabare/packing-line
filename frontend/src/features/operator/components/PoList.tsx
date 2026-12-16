@@ -19,7 +19,7 @@ export default function PoList({ line, selected, onPick }: Props) {
   )
 
   return (
-    <section className="card flex flex-col gap-1.5 p-2.5 md:min-h-0">
+    <section data-guide="po" className="card flex flex-col gap-1.5 p-2.5 md:min-h-0">
       <div className="flex items-center justify-between px-0.5 pb-0.5">
         <span className="ttl">PO di {line}</span>
         <span className="pill pill-pri">{(pq ? list.length + '/' : '') + all.length} PO</span>

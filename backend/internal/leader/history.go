@@ -47,14 +47,14 @@ func (r *Repository) TxHistory(ctx context.Context, from, to string, f TxFilter)
 		       x.qty, CAST(UNIX_TIMESTAMP(x.undone) * 1000 AS SIGNED)
 		FROM (
 			-- WIP masuk (output rfts packing alokasi PO)
-			SELECT 'rcv' AS k, MAX(o.created_at) AS at, `+lineCol("o.created_by_username")+` AS line, `+nullLine+` AS to_line,
+			SELECT 'rcv' AS k, MAX(o.created_at) AS at, `+lineCol("o.created_by_line")+` AS line, `+nullLine+` AS to_line,
 			       o.po_id AS po_id, o.so_det_id AS so_det_id, CAST(NULL AS SIGNED) AS ctn,
 			       CAST(NULL AS SIGNED) AS to_po_id, CAST(NULL AS SIGNED) AS to_so_det_id,
 			       COUNT(*) AS qty, CAST(NULL AS DATETIME) AS undone
 			FROM %[2]s.output_rfts_packing_po o
-			WHERE o.alokasi = 'po' AND o.status = 'NORMAL' AND o.po_id IS NOT NULL AND o.created_by_username IS NOT NULL
+			WHERE o.alokasi = 'po' AND o.status = 'NORMAL' AND o.po_id IS NOT NULL AND o.created_by_line IS NOT NULL
 			  AND o.created_at >= ? AND o.created_at < ? + INTERVAL 1 DAY
-			GROUP BY o.created_by_username, o.po_id, o.so_det_id, DATE_FORMAT(o.created_at, ?)
+			GROUP BY o.created_by_line, o.po_id, o.so_det_id, DATE_FORMAT(o.created_at, ?)
 			UNION ALL
 			-- input operator (yang sudah di-undo tetap tampil, ditandai)
 			SELECT 'scan', MAX(i.created_at), `+lineCol("i.created_by_username")+`, `+nullLine+`,

@@ -6,6 +6,7 @@ import ActiveCarton from '../features/operator/components/ActiveCarton'
 import CartonGrid from '../features/operator/components/CartonGrid'
 import PoList from '../features/operator/components/PoList'
 import ScanBox from '../features/operator/components/ScanBox'
+import ScanModeBar from '../features/operator/components/ScanModeBar'
 import StatCards, { type StatKey } from '../features/operator/components/StatCards'
 import CartonDetailModal from '../features/operator/modals/CartonDetailModal'
 import InputTodayModal from '../features/operator/modals/InputTodayModal'
@@ -18,7 +19,8 @@ import { useAuth } from '../features/auth/AuthContext'
 import { useBoard } from '../features/operator/useBoard'
 import { linePLs } from '../store/packingStore'
 import { useStoreVersion } from '../store/version'
-import { IS_TOUCH } from '../lib/device'
+import { IS_TABLET, IS_TOUCH } from '../lib/device'
+import { useAutoTour } from '../features/guide/useAutoTour'
 
 type ModalState =
   | { kind: 'input' }
@@ -109,17 +111,20 @@ function OperatorBoard({ line, userName, username }: { line: string; userName: s
   if (!linePLs(line).length) {
     return <Notice title="Belum ada saldo WIP" sub={`Belum ada output packing yang belum diinput untuk ${line}. Data diperbarui otomatis tiap 10 detik.`} />
   }
-  return <OperatorDesk line={line} userName={userName} />
+  return <OperatorDesk line={line} userName={userName} username={username} />
 }
 
-function OperatorDesk({ line: LINE, userName }: { line: string; userName: string }) {
+function OperatorDesk({ line: LINE, userName, username }: { line: string; userName: string; username: string }) {
+  useAutoTour('operator', username)
   const [modal, setModal] = useState<ModalState>(null)
   const popup = usePopup()
   const scanRef = useRef<HTMLInputElement>(null)
 
-  // Di HP/tablet tidak fokus otomatis, supaya keyboard layar tidak terus muncul
+  // HP tidak fokus otomatis (keyboard layar akan terus muncul). Tablet tetap fokus untuk alat scanner,
+  // keyboard layarnya disembunyikan di ScanBox (inputMode="none").
   const focusScan = useCallback(() => {
-    if (!IS_TOUCH) scanRef.current?.focus({ preventScroll: true })
+    // jangan rebut fokus saat panduan / modal lain sedang terbuka
+    if ((!IS_TOUCH || IS_TABLET) && !document.querySelector("[data-modal]")) scanRef.current?.focus({ preventScroll: true })
   }, [])
   const closeModal = useCallback(() => {
     setModal(null)
@@ -154,7 +159,7 @@ function OperatorDesk({ line: LINE, userName }: { line: string; userName: string
 
       <section className="flex flex-col gap-2 md:min-h-0 md:overflow-y-auto [scrollbar-width:thin]">
         <StatCards line={LINE} pl={op.pl} onOpen={openStat} />
-        <ScanBox inputRef={scanRef} onScan={op.scanBarcode} />
+        <ScanBox inputRef={scanRef} onScan={op.scanBarcode} extra={<ScanModeBar op={op} />} />
         <CartonGrid op={op} />
         <ActiveCarton op={op} />
       </section>

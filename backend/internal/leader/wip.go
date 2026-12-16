@@ -3,6 +3,7 @@ package leader
 import (
 	"context"
 	"fmt"
+	"strings"
 )
 
 // WipRow = mutasi WIP 1 line · 1 PO (ppic_master_so) · 1 so_det pada 1 tanggal.
@@ -30,13 +31,58 @@ func wipPart(line, po, det, k, q, at, from, where string) string {
 		GROUP BY %[1]s, %[2]s, %[3]s`, line, po, det, k, q, at, from, where)
 }
 
+// outputLines: line (created_by_line) yang punya output sejak tanggal awal saldo.
+// Loose index scan (1 lompatan per line) lewat index (created_by_line, created_at, ...).
+func (r *Repository) outputLines(ctx context.Context) ([]string, error) {
+	rows, err := r.db.QueryContext(ctx, fmt.Sprintf(`
+		SELECT created_by_line FROM %s.output_rfts_packing_po
+		WHERE created_by_line IS NOT NULL
+		GROUP BY created_by_line
+		HAVING MAX(created_at) >= COALESCE(?, CURDATE())`, r.sb), r.start)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []string
+	for rows.Next() {
+		var s string
+		if err := rows.Scan(&s); err != nil {
+			return nil, err
+		}
+		out = append(out, s)
+	}
+	return out, rows.Err()
+}
+
+// lineIn: placeholder "?,?,…" + argumen untuk filter created_by_line IN (...).
+func lineIn(lines []string) (string, []any) {
+	args := make([]any, len(lines))
+	for i, l := range lines {
+		args[i] = l
+	}
+	return strings.TrimSuffix(strings.Repeat("?,", len(lines)), ","), args
+}
+
 // WipDay: WIP semua line per PO + so_det pada tanggal day (YYYY-MM-DD).
 func (r *Repository) WipDay(ctx context.Context, day string) ([]WipRow, error) {
 	nds, sb := r.nds, r.sb
+	// Output rfts disaring per line (IN daftar line) supaya MySQL memakai range (line, tanggal) di index,
+	// bukan membaca semua output sejak tanggal awal dari semua departemen.
+	lines, err := r.outputLines(ctx)
+	if err != nil {
+		return nil, err
+	}
+	rcvWhere := " AND alokasi = 'po' AND status = 'NORMAL' AND 1 = 0"
+	lineArgs := []any{}
+	if len(lines) > 0 {
+		var in string
+		in, lineArgs = lineIn(lines)
+		rcvWhere = " AND alokasi = 'po' AND status = 'NORMAL' AND created_by_line IN (" + in + ")"
+	}
 	parts := []string{
 		// WIP masuk = output rfts packing alokasi PO (semua line, walau belum punya akun packing line)
-		wipPart("created_by_username", "po_id", "so_det_id", "rcv", "1", "created_at",
-			sb+".output_rfts_packing_po", " AND alokasi = 'po' AND status = 'NORMAL'"),
+		wipPart("created_by_line", "po_id", "so_det_id", "rcv", "1", "created_at",
+			sb+".output_rfts_packing_po", rcvWhere),
 		// input packing (semua, termasuk yang nanti di-undo: undo dihitung di tanggal undo)
 		wipPart("created_by_username", "ppic_master_so_id", "so_det_id", "inp", "1", "created_at",
 			nds+".packingline_input", ""),
@@ -57,6 +103,9 @@ func (r *Repository) WipDay(ctx context.Context, day string) ([]WipRow, error) {
 		}
 		union += p
 		args = append(args, day, day, r.start, day)
+		if i == 0 { // daftar line di bagian output rfts
+			args = append(args, lineArgs...)
+		}
 		if i == 2 { // filter tanggal input di bagian undo
 			args = append(args, r.start)
 		}

@@ -32,7 +32,7 @@ function FullscreenButton() {
 export default function Footer() {
   const online = useOnline()
   return (
-    <footer className="flex h-7 shrink-0 items-center justify-between border-t border-line bg-white px-3.5 text-[11px] text-mute">
+    <footer data-guide="footer" className="flex h-7 shrink-0 items-center justify-between border-t border-line bg-white px-3.5 text-[11px] text-mute">
       <span>© {new Date().getFullYear()} Packing Line</span>
       <div className="flex items-center gap-3">
         <FullscreenButton />

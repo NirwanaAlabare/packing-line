@@ -27,25 +27,38 @@ func (r *Repository) plRows(ctx context.Context, keys []PoKey) ([]PlRow, error) 
 	if len(keys) == 0 {
 		return []PlRow{}, nil
 	}
-	cond := make([]string, len(keys))
-	args := make([]any, 0, len(keys)*2)
-	for i, k := range keys {
-		cond[i] = "(p.po = ? AND COALESCE(p.dest, '') = ?)"
-		args = append(args, k.PO, k.Dest)
+	// Filter SQL cukup per PO (IN, bisa pakai index & dicek cepat); pasangan PO + dest dicek di Go.
+	// (OR panjang "(po = ? AND COALESCE(dest,'') = ?)" dicek satu per satu tiap baris -> lambat.)
+	want := make(map[PoKey]bool, len(keys))
+	seen := map[string]bool{}
+	var args []any
+	for _, k := range keys {
+		want[k] = true
+		if !seen[k.PO] {
+			seen[k.PO] = true
+			args = append(args, k.PO)
+		}
 	}
 	rows, err := r.db.QueryContext(ctx, fmt.Sprintf(`
 		SELECT pl.id, MAX(p.tgl_shipment), CAST(pl.no_carton AS SIGNED),
 		       MAX(p.po), COALESCE(MAX(p.dest), ''),
 		       COALESCE(MAX(m.ws), ''), COALESCE(MAX(m.styleno), ''), COALESCE(MAX(m.color), pl.color, ''), COALESCE(pl.size, MAX(m.size), ''),
 		       COALESCE(pl.tipe_pack, ''), CAST(ROUND(pl.qty) AS SIGNED),
-		       (SELECT COUNT(*) FROM %[1]s.packingline_input i
-		         WHERE i.packing_list_id = pl.id AND `+notUndone+`)
+		       CAST(COALESCE(MAX(f.n), 0) AS SIGNED)
 		FROM %[1]s.packing_master_packing_list pl
 		INNER JOIN %[1]s.ppic_master_so p ON p.id = pl.id_ppic_master_so AND p.id_so_det = pl.id_so_det
 		LEFT JOIN %[1]s.master_sb_ws m ON m.id_so_det = pl.id_so_det
-		WHERE %[2]s
+		LEFT JOIN (
+			-- input aktif (belum di-undo) per baris packing list
+			SELECT i.packing_list_id, COUNT(*) AS n
+			FROM %[1]s.packingline_input i
+			WHERE `+notUndone+`
+			GROUP BY i.packing_list_id
+		) f ON f.packing_list_id = pl.id
+		WHERE p.po IN (%[2]s)
 		GROUP BY pl.id
-		ORDER BY MAX(p.po), MAX(p.dest), CAST(pl.no_carton AS SIGNED), pl.id`, r.nds, strings.Join(cond, " OR ")), args...)
+		ORDER BY MAX(p.po), MAX(p.dest), CAST(pl.no_carton AS SIGNED), pl.id`,
+		r.nds, strings.TrimSuffix(strings.Repeat("?,", len(args)), ",")), args...)
 	if err != nil {
 		return nil, err
 	}
@@ -56,21 +69,34 @@ func (r *Repository) plRows(ctx context.Context, keys []PoKey) ([]PlRow, error) 
 		if err := rows.Scan(&x.ID, &x.Ship, &x.NoCarton, &x.PO, &x.Dest, &x.WS, &x.Style, &x.Color, &x.Size, &x.TipePack, &x.Qty, &x.Filled); err != nil {
 			return nil, err
 		}
-		out = append(out, x)
+		if want[PoKey{x.PO, x.Dest}] {
+			out = append(out, x)
+		}
 	}
 	return out, rows.Err()
 }
 
 // activePoKeys: PO + dest yang punya output rfts packing (alokasi PO) sejak tanggal awal saldo.
+// Disaring per line (IN daftar line) supaya MySQL memakai range (line, tanggal) di index.
 func (r *Repository) activePoKeys(ctx context.Context) ([]PoKey, error) {
+	lines, err := r.outputLines(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if len(lines) == 0 {
+		return []PoKey{}, nil
+	}
+	in, args := lineIn(lines)
+	args = append(args, r.start)
 	rows, err := r.db.QueryContext(ctx, fmt.Sprintf(`
 		SELECT DISTINCT p.po, COALESCE(p.dest, '')
 		FROM (
 			SELECT DISTINCT po_id FROM %[2]s.output_rfts_packing_po
-			WHERE alokasi = 'po' AND status = 'NORMAL' AND po_id IS NOT NULL AND `+since+`
+			WHERE created_by_line IN (`+in+`) AND `+since+`
+			  AND alokasi = 'po' AND status = 'NORMAL' AND po_id IS NOT NULL
 		) o
 		INNER JOIN %[1]s.ppic_master_so p ON p.id = o.po_id
-		WHERE p.po IS NOT NULL`, r.nds, r.sb), r.start)
+		WHERE p.po IS NOT NULL`, r.nds, r.sb), args...)
 	if err != nil {
 		return nil, err
 	}

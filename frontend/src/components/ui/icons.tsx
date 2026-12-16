@@ -89,3 +89,16 @@ export const ShrinkIcon = ({ size = 13, className }: IconProps) => (
     <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
   </svg>
 )
+
+export const BookIcon = ({ size = 14, className }: IconProps) => (
+  <svg {...base(size)} strokeWidth={2} className={className}>
+    <path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z" />
+  </svg>
+)
+
+export const KeyboardIcon = ({ size = 16, className }: IconProps) => (
+  <svg {...base(size)} strokeWidth={2} className={className}>
+    <rect x="2" y="5" width="20" height="14" rx="2" />
+    <path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M18 13h.01M10 13h4M7 16h10" />
+  </svg>
+)

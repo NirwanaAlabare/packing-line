@@ -56,18 +56,24 @@ export default function SummaryTab({ onPick }: { onPick: (key: string) => void }
   const [data, setData] = useState<{ rows: ApiPo[]; wip_total: number; at: number } | null>(null)
   const [error, setError] = useState('')
 
-  // diperbarui tiap 10 detik
+  // diperbarui 10 detik setelah request sebelumnya selesai (tidak menumpuk kalau server lambat)
   useEffect(() => {
     let live = true
+    let id = 0
+    // dibatalkan saat tab ditutup (juga request ganda StrictMode di mode dev)
+    const ctl = new AbortController()
     const load = () =>
-      api<{ rows: ApiPo[]; wip_total: number }>('/report/summary')
+      api<{ rows: ApiPo[]; wip_total: number }>('/report/summary', { signal: ctl.signal })
         .then((res) => live && (setData({ ...res, at: Date.now() }), setError('')))
         .catch((e) => live && setError(e instanceof Error ? e.message : 'Gagal mengambil ringkasan'))
+        .finally(() => {
+          if (live) id = window.setTimeout(load, 10_000)
+        })
     void load()
-    const id = window.setInterval(load, 10_000)
     return () => {
       live = false
-      window.clearInterval(id)
+      ctl.abort()
+      window.clearTimeout(id)
     }
   }, [])
 

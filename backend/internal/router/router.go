@@ -3,7 +3,12 @@ package router
 
 import (
 	"database/sql"
+	"log"
 	"net/http"
+	"os"
+	"path"
+	"path/filepath"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 
@@ -37,6 +42,7 @@ func New(cfg *config.Config, db *sql.DB) *gin.Engine {
 		op := private.Group("/operator", auth.RequireRole("operator"))
 		op.GET("/board", opHandler.Board)
 		op.POST("/input", opHandler.AddInput)
+		op.POST("/input-set", opHandler.AddInputSet)
 
 		// layar leader
 		ldHandler := leader.NewHandler(leader.NewRepository(db, cfg.DBName, cfg.DBNameSB, cfg.WIPStartDate))
@@ -69,5 +75,42 @@ func New(cfg *config.Config, db *sql.DB) *gin.Engine {
 		ld.GET("/progress/cartons", ldHandler.ProgressCartons)
 	}
 
+	serveFrontend(r, cfg.StaticDir)
 	return r
+}
+
+// serveFrontend menyajikan hasil build frontend (folder dist) dari backend yang sama, jadi cukup
+// satu port. Path yang bukan file (mis. /operator) diarahkan ke index.html supaya routing React jalan.
+func serveFrontend(r *gin.Engine, dir string) {
+	index := filepath.Join(dir, "index.html")
+	if _, err := os.Stat(index); err != nil {
+		log.Printf("frontend: %s tidak ditemukan, hanya API yang disajikan", index)
+		return
+	}
+	log.Printf("frontend: menyajikan %s", dir)
+
+	r.NoRoute(func(c *gin.Context) {
+		p := c.Request.URL.Path
+		if strings.HasPrefix(p, "/api/") || p == "/api" {
+			c.JSON(http.StatusNotFound, gin.H{"message": "endpoint tidak ditemukan"})
+			return
+		}
+		if c.Request.Method != http.MethodGet && c.Request.Method != http.MethodHead {
+			c.Status(http.StatusNotFound)
+			return
+		}
+		// path.Clean dengan awalan "/" mencegah keluar folder (../)
+		f := filepath.Join(dir, filepath.FromSlash(path.Clean("/"+p)))
+		if st, err := os.Stat(f); err == nil && !st.IsDir() {
+			if strings.HasPrefix(p, "/assets/") {
+				// nama file aset sudah ber-hash, aman di-cache lama
+				c.Header("Cache-Control", "public, max-age=31536000, immutable")
+			}
+			c.File(f)
+			return
+		}
+		// index.html jangan di-cache supaya build baru langsung terpakai setelah refresh
+		c.Header("Cache-Control", "no-cache")
+		c.File(index)
+	})
 }

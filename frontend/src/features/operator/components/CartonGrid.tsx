@@ -33,7 +33,7 @@ export default function CartonGrid({ op }: { op: OperatorState }) {
     : q ? `Karton #${q} tidak ada di PO ini` : filter === 'full' ? 'Belum ada karton full' : 'Semua karton sudah full 🎉'
 
   return (
-    <div className="card flex shrink-0 flex-col gap-2 px-3 py-2.5">
+    <div data-guide="cartons" className="card flex shrink-0 flex-col gap-2 px-3 py-2.5">
       {/* judul + cari + filter */}
       <div className="flex shrink-0 flex-wrap items-center gap-[9px]">
         <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-(--c)" />
@@ -91,8 +91,8 @@ export default function CartonGrid({ op }: { op: OperatorState }) {
         ))}
       </div>
 
-      {/* grid karton */}
-      <div className="grid max-h-[232px] grid-cols-[repeat(auto-fill,minmax(54px,1fr))] content-start gap-1.5 overflow-auto p-[3px] [scrollbar-width:thin] md:max-h-[max(232px,40dvh)]">
+      {/* grid karton (tablet: 2 baris saja supaya karton aktif tetap terlihat, sisanya di-scroll) */}
+      <div className="grid max-h-[232px] grid-cols-[repeat(auto-fill,minmax(54px,1fr))] content-start gap-1.5 overflow-auto p-[3px] [scrollbar-width:thin] md:max-h-[max(232px,40dvh)] md:touch:max-h-[100px]">
         {list.map(({ c, i }) => {
           const t = csum(c)
           const T = ctot(c)

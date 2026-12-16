@@ -243,3 +243,45 @@ func (h *Handler) AddInput(c *gin.Context) {
 	}
 	c.JSON(http.StatusOK, gin.H{"id": res.ID, "at": res.At, "filled": res.Filled, "saldo": res.Saldo})
 }
+
+type addSetReq struct {
+	PackingListIDs []int64 `json:"packing_list_ids" binding:"required,min=1,max=10"`
+	Barcode        string  `json:"barcode"`
+}
+
+// AddInputSet: POST /api/operator/input-set
+// Mode "1 set": 1 scan = +1 pcs ke setiap baris packing list (mis. TOP & BOTTOM) sekaligus.
+// Kalau salah satu baris gagal (full / saldo habis), tidak ada yang tersimpan; `index` = baris yang gagal.
+func (h *Handler) AddInputSet(c *gin.Context) {
+	var req addSetReq
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"message": "Data input tidak lengkap"})
+		return
+	}
+	claims := auth.ClaimsFrom(c)
+	userID, _ := strconv.ParseInt(claims.Subject, 10, 64)
+
+	res, err := h.repo.AddInputSet(c.Request.Context(), claims.Username, userID, req.PackingListIDs, strings.TrimSpace(req.Barcode))
+	if err != nil {
+		idx := -1
+		var se *SetError
+		if errors.As(err, &se) {
+			idx = se.Index
+		}
+		switch {
+		case errors.Is(err, ErrNotFound):
+			c.JSON(http.StatusNotFound, gin.H{"message": err.Error(), "index": idx})
+		case errors.Is(err, ErrBarcode), errors.Is(err, ErrCartonFull), errors.Is(err, ErrSaldoHabis), errors.Is(err, ErrLockTimeout):
+			c.JSON(http.StatusConflict, gin.H{"message": err.Error(), "index": idx})
+		default:
+			log.Printf("input set: gagal simpan: %v", err)
+			c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal menyimpan input"})
+		}
+		return
+	}
+	items := make([]gin.H, len(res))
+	for i, x := range res {
+		items[i] = gin.H{"id": x.ID, "at": x.At, "filled": x.Filled, "saldo": x.Saldo}
+	}
+	c.JSON(http.StatusOK, gin.H{"items": items})
+}
