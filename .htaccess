@@ -1,0 +1,2 @@
+# Folder ini berisi kode sumber & .env. Aplikasi disajikan server Go (port 8080), bukan Apache.
+Require all denied
