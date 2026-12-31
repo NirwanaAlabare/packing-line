@@ -24,6 +24,9 @@ type Config struct {
 	JWTSecret string
 	JWTTTL    time.Duration
 
+	// EmbedSecret = rahasia bersama nds_wip untuk menampilkan halaman Manager di sana. Kosong = dimatikan.
+	EmbedSecret string
+
 	// WIPStartDate = tanggal awal saldo WIP (YYYY-MM-DD). Kosong = hanya hari ini.
 	WIPStartDate string
 
@@ -51,6 +54,7 @@ func Load() (*Config, error) {
 		JWTSecret:  get("JWT_SECRET", ""),
 		JWTTTL:     time.Duration(ttlHours) * time.Hour,
 
+		EmbedSecret:  get("EMBED_SECRET", ""),
 		WIPStartDate: get("WIP_START_DATE", ""),
 		StaticDir:    get("STATIC_DIR", "../frontend/dist"),
 	}
@@ -71,6 +75,9 @@ func Load() (*Config, error) {
 	}
 	if len(cfg.JWTSecret) < 32 {
 		return nil, fmt.Errorf("JWT_SECRET wajib diisi minimal 32 karakter di .env")
+	}
+	if cfg.EmbedSecret != "" && len(cfg.EmbedSecret) < 32 {
+		return nil, fmt.Errorf("EMBED_SECRET minimal 32 karakter")
 	}
 	return cfg, nil
 }

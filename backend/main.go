@@ -2,6 +2,7 @@ package main
 
 import (
 	"log"
+	"net/http"
 
 	"packing-line/backend/internal/config"
 	"packing-line/backend/internal/database"
@@ -20,9 +21,9 @@ func main() {
 	}
 	defer db.Close()
 
-	r := router.New(cfg, db)
-	log.Printf("server jalan di http://localhost:%s", cfg.Port)
-	if err := r.Run(":" + cfg.Port); err != nil {
+	handler := router.New(cfg, db)
+	log.Printf("server jalan di http://localhost:%s/packing-line", cfg.Port)
+	if err := http.ListenAndServe(":"+cfg.Port, handler); err != nil {
 		log.Fatal(err)
 	}
 }

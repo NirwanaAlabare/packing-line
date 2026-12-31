@@ -18,11 +18,14 @@ import (
 	"packing-line/backend/internal/operator"
 )
 
-func New(cfg *config.Config, db *sql.DB) *gin.Engine {
+// basePath = awalan semua alamat aplikasi (harus sama dengan `base` di frontend/vite.config.ts).
+const basePath = "/packing-line"
+
+func New(cfg *config.Config, db *sql.DB) http.Handler {
 	r := gin.Default()
 	_ = r.SetTrustedProxies(nil)
 
-	tokens := auth.NewTokenManager(cfg.JWTSecret, cfg.JWTTTL)
+	tokens := auth.NewTokenManager(cfg.JWTSecret, cfg.JWTTTL, cfg.EmbedSecret)
 	authHandler := auth.NewHandler(auth.NewRepository(db), tokens)
 
 	api := r.Group("/api")
@@ -76,7 +79,24 @@ func New(cfg *config.Config, db *sql.DB) *gin.Engine {
 	}
 
 	serveFrontend(r, cfg.StaticDir)
-	return r
+	return withBasePath(r)
+}
+
+// withBasePath melayani aplikasi di bawah basePath, contoh /packing-line/login dan /packing-line/api/ping.
+// Alamat tanpa awalan itu (mis. /login) tidak bisa dibuka (404).
+func withBasePath(app http.Handler) http.Handler {
+	stripped := http.StripPrefix(basePath, app)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		p := r.URL.Path
+		switch {
+		case strings.HasPrefix(p, basePath+"/"):
+			stripped.ServeHTTP(w, r)
+		case p == basePath:
+			http.Redirect(w, r, basePath+"/", http.StatusFound)
+		default:
+			http.NotFound(w, r)
+		}
+	})
 }
 
 // serveFrontend menyajikan hasil build frontend (folder dist) dari backend yang sama, jadi cukup
