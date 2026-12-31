@@ -1,4 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react'
+import { API_URL } from './base'
 
 /** Status koneksi ke backend: true = terhubung. Diperbarui oleh setiap panggilan API dan ping berkala. */
 let online = true
@@ -17,7 +18,7 @@ const subscribe = (f: () => void) => {
 
 /** Cek backend lewat /api/ping (tanpa login). */
 const ping = () =>
-  fetch('/api/ping', { cache: 'no-store' })
+  fetch(API_URL + '/ping', { cache: 'no-store' })
     .then((r) => setOnline(r.ok))
     .catch(() => setOnline(false))
 

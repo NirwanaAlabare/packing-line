@@ -1,4 +1,5 @@
 import { ApiError, tokenStore } from './api'
+import { API_URL } from './base'
 
 /**
  * Unduh file dari backend (dengan token login) sambil melaporkan progres.
@@ -10,7 +11,7 @@ export async function downloadFile(path: string, fallbackName: string, onProgres
   onProgress(null)
   let res: Response
   try {
-    res = await fetch('/api' + path, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
+    res = await fetch(API_URL + path, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
   } catch {
     throw new ApiError(0, 'Tidak bisa terhubung ke server. Pastikan backend sudah jalan.')
   }

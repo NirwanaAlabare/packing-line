@@ -6,7 +6,7 @@ import SearchSelect from '../../../components/ui/SearchSelect'
 import { api } from '../../../lib/api'
 import { cn, dm, fmt, sum } from '../../../lib/format'
 import { colorHex, sortSizes } from '../../../store/packingStore'
-import { lineName, matchText, type Item } from '../apiTypes'
+import { LINE_COLORS, lineColor, lineName, matchText, type Item } from '../apiTypes'
 import ExportButton from '../../../components/ui/ExportButton'
 import { DAY_MS, fromYmd, startOfToday, useToday, ymd } from '../../../lib/date'
 import { Scroll } from '../ui'
@@ -18,9 +18,6 @@ type WipKey = (typeof WK)[number]
 type Tot = Record<WipKey, number>
 type ApiRow = Item & { line: string; ppic_master_so_id: number; so_det_id: number } & Record<'awal' | (typeof MUT)[number], number>
 type Row = ApiRow & { akhir: number }
-
-/** Warna kepala kolom line (berurutan). */
-const PALETTE = ['#8391ee', '#6cc4ad', '#f0b762', '#ea8f9a', '#72b4e2', '#ab8fe2']
 
 const tot = (xs: Row[]) => Object.fromEntries(WK.map((k) => [k, sum(xs, (r) => r[k])])) as Tot
 const wIn = (t: Tot) => t.rcv + t.undo + t.tin + t.sin
@@ -126,13 +123,15 @@ export default function WipLineTab({ exportable = false }: { exportable?: boolea
         </span>
         <span>
           <i className="mr-1 inline-block h-2.5 w-2.5 rounded-[3px] bg-[#dfe3fb] align-[-1px]" />
-          Awal
+          {exportable ? `Saldo awal (= akhir ${dm(d0 - DAY_MS)})` : 'Awal'}
         </span>
         <span>
-          <i className="mr-1 inline-block h-2.5 w-2.5 rounded-[3px] bg-[#d3f0e3] align-[-1px]" />▲ Masuk
+          <i className="mr-1 inline-block h-2.5 w-2.5 rounded-[3px] bg-[#d3f0e3] align-[-1px]" />
+          {exportable ? '▲ Masuk: WIP masuk, undo, transfer/switch masuk' : '▲ Masuk'}
         </span>
         <span>
-          <i className="mr-1 inline-block h-2.5 w-2.5 rounded-[3px] bg-[#fde6cc] align-[-1px]" />▼ Keluar
+          <i className="mr-1 inline-block h-2.5 w-2.5 rounded-[3px] bg-[#fde6cc] align-[-1px]" />
+          {exportable ? '▼ Keluar: input packing, transfer/switch keluar' : '▼ Keluar'}
         </span>
         <span className="ml-auto text-mute">Klik kartu untuk detail</span>
       </div>
@@ -144,13 +143,18 @@ export default function WipLineTab({ exportable = false }: { exportable?: boolea
           <div className="grid auto-cols-[max(170px,calc((100%_-_2.5rem)/6))] grid-flow-col justify-start gap-2">
             {lines.map((l) => {
               const xs = rows.filter((r) => r.line === l)
-              const col = PALETTE[allLines.indexOf(l) % PALETTE.length]
+              const col = lineColor(l)
               const lpos = [...new Set(xs.map((r) => r.po))].sort()
               return (
                 <div key={l} className="flex min-w-0 flex-col gap-2">
                   <div
                     className="sticky top-0 z-[2] flex items-center justify-between rounded-xl px-2.5 py-2 text-white"
-                    style={{ background: `linear-gradient(135deg, ${col}, color-mix(in srgb, ${col} 70%, #3a3f6b))` } as CSSProperties}
+                    style={
+                      {
+                        background: `linear-gradient(135deg, ${col}, color-mix(in srgb, ${col} 70%, #3a3f6b))`,
+                        boxShadow: exportable ? `0 3px 10px color-mix(in srgb, ${col} 35%, transparent)` : undefined,
+                      } as CSSProperties
+                    }
                   >
                     <b className="text-[12.5px]">{lineName(l)}</b>
                     <span className="num rounded-[10px] bg-white/25 px-2.5 py-0.5 text-xs font-bold">{fmt(tot(xs).akhir)}</span>
@@ -184,7 +188,7 @@ export default function WipLineTab({ exportable = false }: { exportable?: boolea
             <>
               <Loading text="Memuat WIP Line…" className="pt-1 pb-3 text-pri" />
               <div className="grid auto-cols-[max(170px,calc((100%_-_2.5rem)/6))] grid-flow-col items-start justify-start gap-2">
-                {PALETTE.map((col, i) => (
+                {LINE_COLORS.map((col, i) => (
                   <div key={col} className="flex min-w-0 flex-col gap-2">
                     <div className="flex items-center justify-between rounded-xl px-2.5 py-2" style={{ background: col + '55' }}>
                       <span className="block h-3.5 w-14 animate-pulse rounded-md bg-white/60" />

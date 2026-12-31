@@ -263,7 +263,7 @@ export default function CartonTab({
       key={poKey(p)}
       type="button"
       onClick={() => pick({ k: "po", v: poKey(p) })}
-      className="flex items-center gap-1 rounded-lg border border-line bg-white px-2 py-1 text-xs whitespace-nowrap hover:bg-soft"
+      className="flex items-center gap-1 rounded-lg border border-line bg-white px-2 py-1 text-xs whitespace-nowrap hover:border-pri"
     >
       <b>{p.po}</b>
       {extra}
@@ -275,9 +275,10 @@ export default function CartonTab({
     <>
       {error && <div className={ERR}>{error}</div>}
       <div className="grid shrink-0 grid-cols-1 gap-2 md:grid-cols-2">
-        <div className="rounded-xl border border-[#f5e0bb] bg-[#fffaf1] p-2.5">
-          <div className="mb-1.5 flex justify-between text-xs font-bold text-[#9a6a1d]">
-            ⚠ Belum ada input hari ini <span>{noIn.length} PO</span>
+        <div className="rounded-xl border border-[#f6d6d6] bg-[#fff4f4] p-2.5">
+          <div className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-ink">
+            ⚠ Belum ada input hari ini{" "}
+            <span className="text-[11px] font-semibold text-mute">{noIn.length} PO</span>
           </div>
           <div className="flex max-h-[68px] flex-wrap gap-1.5 overflow-auto">
             {noIn.map((p) =>
@@ -310,10 +311,12 @@ export default function CartonTab({
             )}
           </div>
         </div>
-        <div className="rounded-xl border border-[#f2c7cc] bg-[#fff6f7] p-2.5">
-          <div className="mb-1.5 flex justify-between text-xs font-bold text-[#b84652]">
+        <div className="rounded-xl border border-[#f5e2bf] bg-[#fff8ec] p-2.5">
+          <div className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-ink">
             ⏰ Mendekati shipment (≤ H-7) belum full{" "}
-            <span>{urg.length} PO</span>
+            <span className="text-[11px] font-semibold text-mute">
+              {urg.length} PO
+            </span>
           </div>
           <div className="flex max-h-[68px] flex-wrap gap-1.5 overflow-auto">
             {urg.map((p) =>
@@ -413,7 +416,7 @@ export default function CartonTab({
           const multi = p.items.length > 1;
           return (
             <div key={poKey(p)}>
-              <div className="mb-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink2">
+              <div className="sticky top-0 z-[2] mb-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 bg-white text-xs text-ink2">
                 <b className="text-[13px] text-ink [overflow-wrap:anywhere]">
                   PO {p.po}
                 </b>
@@ -467,7 +470,7 @@ export default function CartonTab({
                           : "kosong"}
                     </small>
                     {multi && (
-                      <span className="absolute top-1 right-1 flex gap-0.5">
+                      <span className="mt-0.5 flex justify-center gap-0.5">
                         {[...new Set(c.slots.map((s) => s.color))].map((w) => (
                           <span
                             key={w}

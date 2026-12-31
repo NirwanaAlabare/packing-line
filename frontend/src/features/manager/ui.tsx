@@ -1,6 +1,6 @@
 /** Potongan UI kecil layar Manager. */
 import type { ReactNode } from 'react'
-import { lineName } from '../leader/apiTypes'
+import { lineColor, lineName } from '../leader/apiTypes'
 
 export type PoStatus = 'run' | 'idle' | 'done'
 
@@ -28,9 +28,16 @@ export const StatusPill = ({ s }: { s: PoStatus }) => (
   </span>
 )
 
+/** Label line berwarna, contoh "LINE 03". */
+export const LineTag = ({ u }: { u: string }) => (
+  <span className="pill text-ink" style={{ background: lineColor(u) + '2b' }}>
+    {lineName(u)}
+  </span>
+)
+
 /** Label line pendek berwarna, contoh "L03". */
-export const LineChip = ({ u, color, children }: { u: string; color: string; children?: ReactNode }) => (
-  <span className="rounded-md px-1.5 py-px text-[10.5px] font-semibold whitespace-nowrap text-ink" style={{ background: color + '2b' }}>
+export const LineChip = ({ u, children }: { u: string; children?: ReactNode }) => (
+  <span className="rounded-md px-1.5 py-px text-[10.5px] font-semibold whitespace-nowrap text-ink" style={{ background: lineColor(u) + '2b' }}>
     {lineName(u).replace(/^LINE\s*/i, 'L')}
     {children}
   </span>

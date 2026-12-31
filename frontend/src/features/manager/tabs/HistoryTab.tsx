@@ -6,28 +6,21 @@ import SearchSelect from '../../../components/ui/SearchSelect'
 import { api } from '../../../lib/api'
 import { cn, dm, fmt, hm, sum } from '../../../lib/format'
 import { colorHex } from '../../../store/packingStore'
-import { ItemBlock, LinePill } from '../../leader/apiUi'
 import { lineName, matchText, type Item } from '../../leader/apiTypes'
-import { DAY_MS, fromYmd, startOfToday, useToday, ymd } from '../../../lib/date'
+import { useStableHeight } from '../../../hooks/useStableHeight'
+import { fromYmd, startOfToday, useToday, ymd } from '../../../lib/date'
 import { DateRange, DateTime, Empty, LoadingRow, Foot, Scroll } from '../../leader/ui'
 import { usePager } from '../../leader/usePager'
+import { LineTag } from '../ui'
 
 type TxType = 'rcv' | 'scan' | 'undo' | 'switch' | 'swpo'
 type Row = Item & { type: TxType; at: number; line: string; to_line?: string; no_carton: number | null; to?: Item; qty: number; undone_at: number | null }
 
 const TYPN: Record<TxType, string> = { rcv: 'WIP masuk', scan: 'Input', undo: 'Undo', switch: 'Transfer WIP', swpo: 'Switch PO' }
-const TYPC: Record<TxType, [string, string]> = {
-  rcv: ['#e6f5ef', '#2f9e84'],
-  scan: ['#eef0fd', '#5b6be0'],
-  undo: ['#fde4e4', '#c94a4a'],
-  switch: ['#f1ebfd', '#7a5fd0'],
-  swpo: ['#e4f3fb', '#2f86b5'],
-}
+const TYPC: Record<TxType, string> = { rcv: 'pill-ok', scan: 'pill-pri', undo: 'pill-bad', switch: 'pill-vio', swpo: 'pill-sky' }
 
 const TypePill = ({ t }: { t: TxType }) => (
-  <span className="pill font-semibold whitespace-nowrap" style={{ background: TYPC[t][0], color: TYPC[t][1] }}>
-    {TYPN[t]}
-  </span>
+  <span className={cn('pill', TYPC[t])}>{TYPN[t]}</span>
 )
 
 /**
@@ -85,16 +78,13 @@ export default function HistoryTab() {
   const xs = (all ?? []).filter((x) =>
     matchText(qq, [x.po, x.ws, x.style, x.color, x.size, x.no_carton ? '#' + x.no_carton : '', lineName(x.line), x.to_line ? lineName(x.to_line) : '', x.to?.po ?? '', x.to?.ws ?? '']),
   )
-  const pager = usePager(xs)
+  // jumlah baris per halaman mengikuti tinggi layar (1 baris ±34px)
+  const height = useStableHeight()
+  const pager = usePager(xs, Math.max(10, Math.floor((height - 320) / 34)))
   const reset = () => pager.reset()
   const cnt = (t: TxType) => sum(xs.filter((x) => x.type === t), (x) => x.qty)
   const lines = [...new Set([...lineList, ...(all ?? []).flatMap((x) => [x.line, x.to_line ?? '']), line].filter(Boolean))].sort()
   const pos = [...new Set([...(poList.key === poKey ? poList.list : (all ?? []).flatMap((x) => [x.po, x.to?.po ?? ''])), po].filter(Boolean))].sort()
-  const quick = (f: number) => {
-    setFrom(ymd(f))
-    setTo(ymd(today))
-    reset()
-  }
 
   // file Excel dibuat di server dengan filter yang sama dengan tabel
   const exportPath = `/report/history/export?${new URLSearchParams({ from, to, line, po, type, q: q.trim() })}`
@@ -113,19 +103,6 @@ export default function HistoryTab() {
             reset()
           }}
         />
-        <div className="flex rounded-[10px] border border-line bg-soft p-0.5">
-          {(
-            [
-              ['Hari ini', today],
-              ['7 hari', today - 6 * DAY_MS],
-              ['Bulan ini', new Date(today).setDate(1)],
-            ] as const
-          ).map(([l, f]) => (
-            <button key={l} type="button" className="rounded-lg px-[11px] py-[5px] text-xs font-semibold text-ink2" onClick={() => quick(f)}>
-              {l}
-            </button>
-          ))}
-        </div>
         <SearchSelect
           value={type}
           onChange={(v) => (setType(v), reset())}
@@ -165,7 +142,10 @@ export default function HistoryTab() {
               <th>Waktu</th>
               <th>Jenis</th>
               <th>Line</th>
-              <th>PO · WS · color · style</th>
+              <th>PO</th>
+              <th>WS</th>
+              <th>Color</th>
+              <th>Style</th>
               <th>Karton / ke</th>
               <th>Size</th>
               <th className="r">Qty</th>
@@ -182,23 +162,28 @@ export default function HistoryTab() {
                   <TypePill t={x.type} />
                 </td>
                 <td className="whitespace-nowrap">
-                  <LinePill u={x.line} />
+                  <LineTag u={x.line} />
                   {x.type === 'switch' && x.to_line && (
                     <>
                       {' '}
-                      <span className="text-mute">→</span> <LinePill u={x.to_line} />
+                      <span className="text-mute">→</span> <LineTag u={x.to_line} />
                     </>
                   )}
                 </td>
-                <td>
-                  <ItemBlock r={x} />
+                <td className="whitespace-nowrap">
+                  <b>{x.po || '-'}</b>
                 </td>
-                <td>
+                <td className="num whitespace-nowrap">{x.ws || '-'}</td>
+                <td className="whitespace-nowrap">
+                  <ColorDot color={colorHex(x.color)} size={8} /> {x.color || '-'}
+                </td>
+                <td className="whitespace-nowrap">{x.style || '-'}</td>
+                <td className="whitespace-nowrap">
                   {x.type === 'swpo' && x.to ? (
                     <>
-                      <span className="text-mute">→</span> <b>PO {x.to.po}</b>
-                      <small className="flex items-center gap-1 whitespace-nowrap text-mute">
-                        <ColorDot color={colorHex(x.to.color)} size={7} /> WS {x.to.ws} · {x.to.color}
+                      <span className="text-mute">→</span> <b>PO {x.to.po}</b>{' '}
+                      <small className="text-mute">
+                        WS {x.to.ws} · {x.to.color}
                       </small>
                     </>
                   ) : x.no_carton != null ? (
@@ -217,8 +202,8 @@ export default function HistoryTab() {
                 <td className="text-[11.5px] whitespace-nowrap text-mute">{x.undone_at != null ? `di-undo ${dm(x.undone_at)} ${hm(x.undone_at)}` : ''}</td>
               </tr>
             ))}
-            {all && !xs.length && <Empty colSpan={8}>Tidak ada transaksi</Empty>}
-            {!all && !error && <LoadingRow colSpan={8} />}
+            {all && !xs.length && <Empty colSpan={11}>Tidak ada transaksi</Empty>}
+            {!all && !error && <LoadingRow colSpan={11} />}
           </tbody>
         </table>
       </Scroll>

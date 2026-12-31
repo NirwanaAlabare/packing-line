@@ -5,7 +5,7 @@ import SearchInput from '../../../components/ui/SearchInput'
 import { api } from '../../../lib/api'
 import { dm, fmt, hm, pct, sum } from '../../../lib/format'
 import { shipDaysOf, shipLabel } from '../../../lib/ship'
-import { colorHex } from '../../../store/packingStore'
+import { colorHex, PO_COLORS } from '../../../store/packingStore'
 import { Scroll } from '../../leader/ui'
 import { HPill, LineChip, StatusPill, type PoStatus } from '../ui'
 
@@ -26,8 +26,12 @@ type ApiPo = {
 
 type Stat = ApiPo & { key: string; sisa: number; sisaC: number; sd: number | null; rate: number; pc: number; status: PoStatus; wipTot: number }
 
-/** Warna line (berurutan), sama dengan tab WIP line. */
-const PALETTE = ['#8391ee', '#6cc4ad', '#f0b762', '#ea8f9a', '#72b4e2', '#ab8fe2']
+/** Warna tetap per PO (dari nomor PO, jadi tidak berubah saat daftar PO berubah). */
+function poColor(po: string) {
+  let h = 0
+  for (const ch of po) h = (h * 31 + ch.charCodeAt(0)) >>> 0
+  return PO_COLORS[h % PO_COLORS.length]
+}
 
 function stat(p: ApiPo): Stat {
   const sisa = Math.max(0, p.order - p.packed)
@@ -82,8 +86,6 @@ export default function SummaryTab({ onPick }: { onPick: (key: string) => void }
   const ms = all.filter((m) => !qq || [m.po, m.dest, ...m.items.flatMap((w) => [w.ws, w.style, w.color])].join(' ').toLowerCase().includes(qq))
   const act = all.filter((m) => m.status !== 'done')
   const near = act.find((m) => m.sd != null)
-  const lineCol: Record<string, string> = {}
-  ;[...new Set(all.flatMap((m) => [...Object.keys(m.wip), ...m.lines]))].sort().forEach((l, i) => (lineCol[l] = PALETTE[i % PALETTE.length]))
 
   const kpi: [string, string, ReactNode, string, string][] = [
     ['PO aktif', String(act.length), `${all.filter((m) => m.status === 'run').length} sedang dikerjakan hari ini`, '#eef0fd', '#5b6be0'],
@@ -157,7 +159,7 @@ export default function SummaryTab({ onPick }: { onPick: (key: string) => void }
               </div>
               <Scroll className="flex flex-col gap-2">
                 {xs.map((m) => (
-                  <PoCard key={m.key} m={m} lineCol={lineCol} onClick={() => onPick(m.key)} />
+                  <PoCard key={m.key} m={m} onClick={() => onPick(m.key)} />
                 ))}
                 {data && !xs.length && <div className="p-5 text-center text-xs text-mute">Tidak ada PO</div>}
                 {!data && !error && (
@@ -185,19 +187,19 @@ export default function SummaryTab({ onPick }: { onPick: (key: string) => void }
 }
 
 /** Kartu 1 PO di papan ringkasan. */
-function PoCard({ m, lineCol, onClick }: { m: Stat; lineCol: Record<string, string>; onClick: () => void }) {
+function PoCard({ m, onClick }: { m: Stat; onClick: () => void }) {
   const styles = [...new Set(m.items.map((w) => w.style).filter(Boolean))]
   const colors = [...new Set(m.items.map((w) => w.color))]
   const wip = Object.entries(m.wip)
     .filter(([, v]) => v > 0)
     .sort(([a], [b]) => a.localeCompare(b))
-  const dot = m.status === 'done' ? 'var(--color-ok)' : 'var(--color-pri)'
+  const dot = poColor(m.po)
   return (
     <button
       type="button"
       onClick={onClick}
       className="flex shrink-0 flex-col gap-1.5 rounded-xl border-l-4 bg-white px-3 py-2.5 text-left shadow-[0_1px_4px_rgba(30,40,70,.08)] hover:bg-[#fafbfe]"
-      style={{ borderLeftColor: colorHex(colors[0] ?? '') }}
+      style={{ borderLeftColor: dot }}
     >
       <div className="flex items-center justify-between gap-2">
         <b className="text-[13.5px] [overflow-wrap:anywhere]">PO {m.po}</b>
@@ -225,17 +227,17 @@ function PoCard({ m, lineCol, onClick }: { m: Stat; lineCol: Record<string, stri
           <Num v={m.today ? '+' + fmt(m.today) : '0'} l="hari ini" c={m.today ? 'var(--color-ok)' : 'var(--color-mute)'} />
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-1 text-[11px]">
-        <span className="text-[9.5px] font-bold tracking-[.06em] text-[#b3b9c6]">WIP</span>
+      <div className="flex flex-wrap items-center gap-1 rounded-[7px] bg-soft px-2 py-[3px] text-[11px]">
+        <span className="mr-0.5 text-[10px] font-bold text-mute">WIP</span>
         {wip.length ? (
           <>
             {wip.map(([l, v]) => (
-              <LineChip key={l} u={l} color={lineCol[l]}>
+              <LineChip key={l} u={l}>
                 {' '}
                 <b>{fmt(v)}</b>
               </LineChip>
             ))}
-            <span className="text-ink2">
+            <span className="ml-auto text-ink2">
               = <b>{fmt(m.wipTot)}</b> pcs
             </span>
           </>
@@ -247,7 +249,7 @@ function PoCard({ m, lineCol, onClick }: { m: Stat; lineCol: Record<string, stri
         <StatusPill s={m.status} />
         {m.lines.length > 0 && <small className="text-mute">di</small>}
         {m.lines.map((l) => (
-          <LineChip key={l} u={l} color={lineCol[l]} />
+          <LineChip key={l} u={l} />
         ))}
       </div>
     </button>

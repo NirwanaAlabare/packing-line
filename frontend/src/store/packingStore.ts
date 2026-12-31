@@ -135,7 +135,7 @@ export interface BoardPo {
   cartons: BoardCarton[]
 }
 
-const PO_COLORS = ['#7c8cf0', '#4fb0d4', '#e0a54a', '#5fbf9c', '#e98a9a', '#a58ae0', '#e3846c', '#6a8fd6', '#d9a23f', '#8dbb62']
+export const PO_COLORS = ['#7c8cf0', '#4fb0d4', '#e0a54a', '#5fbf9c', '#e98a9a', '#a58ae0', '#e3846c', '#6a8fd6', '#d9a23f', '#8dbb62']
 const COLOR_HEX: Record<string, string> = {
   NAVY: '#5b6be0', MAROON: '#c0607a', WHITE: '#a9b1bf', KHAKI: '#d4a65a', BLACK: '#4a5163', GREY: '#8f98a8', GRAY: '#8f98a8',
   RED: '#e07a6a', INDIGO: '#5a7bd6', BLUE: '#5fa9e3', PINK: '#ea8f9a', OLIVE: '#8fa95a', GREEN: '#5fbf9c', YELLOW: '#d9a23f',
