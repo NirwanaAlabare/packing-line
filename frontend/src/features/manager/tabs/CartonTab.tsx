@@ -42,7 +42,7 @@ const sd = (p: Po) => (p.tgl_shipment ? shipDaysOf(p.tgl_shipment) : 9999);
 const notFull = (p: Po) => p.packed < p.order;
 const KN = { po: "PO", ws: "WS", st: "Style" };
 const KC = {
-  po: ["#eef0fd", "#5b6be0"],
+  po: ["#e6f2fb", "#1b74bb"],
   ws: ["#e6f5ef", "#2f9e84"],
   st: ["#fff1dc", "#a86d14"],
 };

@@ -6,7 +6,7 @@ export type PoStatus = 'run' | 'idle' | 'done'
 
 /** Pill H-n menuju shipment. */
 export function HPill({ n, done }: { n: number; done?: boolean }) {
-  const c = done ? ['#e6f5ef', '#2f9e84'] : n <= 2 ? ['#fde4e4', '#c94a4a'] : n <= 5 ? ['#fff1dc', '#a86d14'] : ['#eef0fd', '#5b6be0']
+  const c = done ? ['#e6f5ef', '#2f9e84'] : n <= 2 ? ['#fde4e4', '#c94a4a'] : n <= 5 ? ['#fff1dc', '#a86d14'] : ['#e6f2fb', '#1b74bb']
   return (
     <span className="pill font-bold whitespace-nowrap" style={{ background: c[0], color: c[1] }}>
       {n === 0 ? 'H' : n > 0 ? 'H-' + n : 'H+' + -n}
@@ -17,7 +17,7 @@ export function HPill({ n, done }: { n: number; done?: boolean }) {
 const ST: Record<PoStatus, [string, string, string]> = {
   run: ['Sedang dikerjakan', '#e6f5ef', '#2f9e84'],
   idle: ['Belum jalan hari ini', '#f1f2f6', '#7a8296'],
-  done: ['Selesai', '#eef0fd', '#5b6be0'],
+  done: ['Selesai', '#e6f2fb', '#1b74bb'],
 }
 
 /** Status PO hari ini. */

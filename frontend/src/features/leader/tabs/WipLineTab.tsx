@@ -27,7 +27,7 @@ const wsKey = (r: Item) => `${r.ws}~${r.color}`
 /** Ringkas saldo: awal, ▲ masuk, ▼ keluar. */
 const Chips = ({ t }: { t: Tot }) => (
   <div className="flex flex-wrap gap-1">
-    <span className="rounded-md bg-[#e6e9fb] px-[7px] py-0.5 text-[11px] font-bold whitespace-nowrap text-[#4a55b8]" title="Saldo awal">
+    <span className="rounded-md bg-[#dfeefa] px-[7px] py-0.5 text-[11px] font-bold whitespace-nowrap text-[#1b5f97]" title="Saldo awal">
       {fmt(t.awal)}
     </span>
     <span className="rounded-md bg-[#ddf3e8] px-[7px] py-0.5 text-[11px] font-bold whitespace-nowrap text-[#2f8f63]" title="Masuk: WIP masuk + undo + transfer/switch masuk">
@@ -122,7 +122,7 @@ export default function WipLineTab({ exportable = false }: { exportable?: boolea
           Total WIP {dm(d0)}: <b className="num text-ink">{fmt(T.akhir)}</b> pcs
         </span>
         <span>
-          <i className="mr-1 inline-block h-2.5 w-2.5 rounded-[3px] bg-[#dfe3fb] align-[-1px]" />
+          <i className="mr-1 inline-block h-2.5 w-2.5 rounded-[3px] bg-[#cfe5f6] align-[-1px]" />
           {exportable ? `Saldo awal (= akhir ${dm(d0 - DAY_MS)})` : 'Awal'}
         </span>
         <span>
@@ -166,7 +166,7 @@ export default function WipLineTab({ exportable = false }: { exportable?: boolea
                         key={p}
                         type="button"
                         onClick={() => setOpen({ l, po: p })}
-                        className="flex min-w-0 flex-col gap-px rounded-xl bg-white px-3 py-2.5 text-left shadow-[0_1px_4px_rgba(30,40,70,.08)] hover:bg-[#f3f5fe]"
+                        className="flex min-w-0 flex-col gap-px rounded-xl bg-white px-3 py-2.5 text-left shadow-[0_1px_4px_rgba(30,40,70,.08)] hover:bg-[#eff7fd]"
                       >
                         <small className="text-[9.5px] font-bold tracking-[.06em] text-[#b3b9c6]">PO</small>
                         <b className="mb-2 text-[13.5px] leading-snug [overflow-wrap:anywhere]">{p || '-'}</b>

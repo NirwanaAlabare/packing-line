@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { BoxIcon } from '../ui/icons'
+import { LOGO_URL } from '../../lib/base'
 import Clock from './Clock'
 import UserMenu from './UserMenu'
 
@@ -20,9 +20,8 @@ type Props = {
 export default function Header({ subtitle, user, actions }: Props) {
   return (
     <header className="sticky top-0 z-40 flex h-12 shrink-0 items-center gap-2 border-b border-line bg-white px-2.5 sm:gap-3 sm:px-3.5">
-      <div className="grid h-7 w-7 shrink-0 place-items-center rounded-[9px] bg-linear-135 from-[#7b89ee] to-pri text-white">
-        <BoxIcon size={16} />
-      </div>
+      {/* scale: gambar logo punya tepi kosong, dibesarkan supaya jelas di ukuran kecil */}
+      <img src={LOGO_URL} alt="" className="h-8 w-8 shrink-0 scale-125" />
       <div className="min-w-0">
         <b className="block text-sm leading-tight font-bold whitespace-nowrap">Packing Line</b>
         <small className="block truncate text-[11px] text-mute">{subtitle}</small>

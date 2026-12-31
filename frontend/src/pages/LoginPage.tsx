@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router'
-import { BoxIcon, EyeIcon, EyeOffIcon, LockIcon, UserIcon } from '../components/ui/icons'
+import { EyeIcon, EyeOffIcon, LockIcon, UserIcon } from '../components/ui/icons'
 import { useAuth } from '../features/auth/AuthContext'
 import { ROLE_HOME } from '../features/auth/types'
+import { LOGO_URL } from '../lib/base'
 import { cn } from '../lib/format'
 
 const field = 'relative flex items-center'
@@ -14,7 +15,7 @@ const DEMO_CARTONS: ('full' | number)[] = ['full', 'full', 'full', 'full', 'full
 /** Ilustrasi mini layar operator (hanya di layar lebar): grid karton + progress PO. */
 function CartonIllustration() {
   return (
-    <div className="w-full max-w-[340px] min-[1200px]:max-w-[440px] 2xl:max-w-[520px] rounded-2xl 2xl:p-5 border border-white/25 bg-white/12 p-4 short:p-3 shadow-[0_20px_50px_rgba(20,25,80,.25)] backdrop-blur-sm">
+    <div className="w-full max-w-[340px] min-[1200px]:max-w-[440px] 2xl:max-w-[520px] rounded-2xl 2xl:p-5 border border-white/25 bg-white/12 p-4 short:p-3 shadow-[0_20px_50px_rgba(10,45,80,.25)] backdrop-blur-sm">
       <div className="mb-3 flex items-center justify-between gap-3 text-[12px] short:mb-2 2xl:text-sm">
         <b>PO 4501223</b>
         <span className="text-white/75">✈ Jepang · Tokyo</span>
@@ -28,7 +29,7 @@ function CartonIllustration() {
               c === 'full' && 'bg-white text-ok',
               typeof c === 'number' && c > 0 && 'bg-white text-[#9a6a1d]',
               c === 0 && 'border border-white/35 text-white/75',
-              i === 5 && 'ring-2 ring-white ring-offset-2 ring-offset-[#6573e3]',
+              i === 5 && 'ring-2 ring-white ring-offset-2 ring-offset-[#3a8bc9]',
             )}
           >
             #{i + 1}
@@ -86,7 +87,7 @@ export default function LoginPage() {
      * Tablet      : latar ungu penuh, judul + ilustrasi + kartu form di tengah layar
      * Layar lebar : split kiri (ungu) – kanan (form)
      */
-    <div className="relative flex min-h-dvh flex-col overflow-hidden bg-linear-135 from-[#7b89ee] via-pri to-[#4553c9] md:justify-center md:py-6 tab:grid tab:grid-cols-[1.1fr_1fr] tab:py-0">
+    <div className="relative flex min-h-dvh flex-col overflow-hidden bg-linear-135 from-[#35a2e4] via-pri to-[#12507f] md:justify-center md:py-6 tab:grid tab:grid-cols-[1.1fr_1fr] tab:py-0">
       {/* hiasan lingkaran samar */}
       <span className="pointer-events-none absolute -top-24 -right-20 h-72 w-72 rounded-full bg-white/10" />
       <span className="pointer-events-none absolute -bottom-32 -left-24 h-80 w-80 rounded-full bg-white/[.07]" />
@@ -94,8 +95,8 @@ export default function LoginPage() {
       {/* ===== panel ungu ===== */}
       <aside className="relative px-5 pt-7 pb-12 text-white sm:px-8 md:pt-0 md:pb-6 md:text-center tab:flex tab:flex-col tab:p-12 tab:text-left 2xl:px-20 tab:short:px-10 tab:short:py-6 tab:xshort:py-4">
         <div className="relative flex items-center gap-2.5 md:justify-center tab:mb-6 tab:justify-start tab:short:mb-4 tab:xshort:mb-3">
-          <div className="grid h-9 w-9 place-items-center rounded-[11px] bg-white/20 2xl:h-11 2xl:w-11">
-            <BoxIcon size={18} />
+          <div className="h-10 w-10 overflow-hidden rounded-[11px] bg-white 2xl:h-12 2xl:w-12">
+            <img src={LOGO_URL} alt="" className="h-full w-full scale-115" />
           </div>
           <b className="text-[15px] font-bold 2xl:text-lg">Packing Line</b>
         </div>
@@ -120,7 +121,7 @@ export default function LoginPage() {
       </aside>
 
       {/* ===== panel kanan: form ===== */}
-      <main className="relative z-10 -mt-6 flex flex-1 justify-center rounded-t-[28px] bg-white px-5 pt-8 pb-6 sm:px-8 md:mx-auto md:mt-0 md:w-[calc(100%-48px)] md:max-w-[440px] md:flex-none md:rounded-3xl md:p-8 md:shadow-[0_24px_60px_rgba(20,25,80,.3)] tab:m-0 tab:w-auto tab:max-w-none tab:items-center tab:rounded-none tab:px-8 tab:py-8 tab:shadow-none">
+      <main className="relative z-10 -mt-6 flex flex-1 justify-center rounded-t-[28px] bg-white px-5 pt-8 pb-6 sm:px-8 md:mx-auto md:mt-0 md:w-[calc(100%-48px)] md:max-w-[440px] md:flex-none md:rounded-3xl md:p-8 md:shadow-[0_24px_60px_rgba(10,45,80,.3)] tab:m-0 tab:w-auto tab:max-w-none tab:items-center tab:rounded-none tab:px-8 tab:py-8 tab:shadow-none">
         <div className="w-full max-w-[360px] 2xl:max-w-[420px]">
           <div className="mb-6 tab:short:mb-4">
             <h2 className="text-xl font-extrabold 2xl:text-[28px]">Selamat datang</h2>
@@ -184,7 +185,7 @@ export default function LoginPage() {
               </div>
             </div>
 
-            <button type="submit" disabled={loading} className="btn btn-pri mt-2 h-11 w-full 2xl:h-12 2xl:text-[15px] shadow-[0_8px_20px_rgba(91,107,224,.3)]">
+            <button type="submit" disabled={loading} className="btn btn-pri mt-2 h-11 w-full 2xl:h-12 2xl:text-[15px] shadow-[0_8px_20px_rgba(27,116,187,.3)]">
               {loading && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />}
               {loading ? 'Memproses…' : 'Masuk'}
             </button>

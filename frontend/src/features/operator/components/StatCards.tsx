@@ -27,12 +27,12 @@ export default function StatCards({ line, pl, onOpen }: Props) {
           pcs · ke {st.ctn} karton <em className="text-ok not-italic">({st.ctnFull} full)</em>
         </>
       ),
-      bg: '#eef0fd',
-      fg: '#5b6be0',
+      bg: '#e6f2fb',
+      fg: '#1b74bb',
       icon: <BoxIcon />,
     },
     { k: 'wip', label: 'Saldo WIP', value: fmt(salLine(line)), unit: 'pcs', bg: '#fdf2e3', fg: '#c98625', icon: <LayerIcon /> },
-    { k: 'progress', label: 'Progress PO', value: pct(packed(pl), p.tot) + '%', unit: '', bg: '#e8f2fa', fg: '#3d8fcb', icon: <ChartIcon /> },
+    { k: 'progress', label: 'Progress PO', value: pct(packed(pl), p.tot) + '%', unit: '', bg: '#eef0fd', fg: '#5b6be0', icon: <ChartIcon /> },
   ]
 
   return (

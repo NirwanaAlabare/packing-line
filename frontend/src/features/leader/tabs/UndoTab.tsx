@@ -239,7 +239,7 @@ export default function UndoTab({ toast, onChanged }: Props) {
                   const k = keyOf(r)
                   const v = qty[k] ?? 0
                   return (
-                    <tr key={k} className={cn(v > 0 && 'bg-[#f6f7fe]')}>
+                    <tr key={k} className={cn(v > 0 && 'bg-[#f1f8fd]')}>
                       <td>
                         <LinePill u={r.line} />
                       </td>

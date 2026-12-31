@@ -51,7 +51,7 @@ function stat(p: ApiPo): Stat {
 const COLS: [string, (m: Stat) => boolean, string, string][] = [
   ['Minggu ini · ≤ H-3', (m) => m.sd != null && m.sd <= 3, '#c94a4a', '#fff4f4'],
   ['H-4 s/d H-7', (m) => m.sd != null && m.sd > 3 && m.sd <= 7, '#a86d14', '#fff8ec'],
-  ['> H-7', (m) => m.sd == null || m.sd > 7, '#5b6be0', '#f4f6fe'],
+  ['> H-7', (m) => m.sd == null || m.sd > 7, '#1b74bb', '#f1f8fd'],
 ]
 
 /** Tab Ringkasan (data asli): KPI + papan PO aktif per jarak shipment. Klik kartu -> tab Karton PO itu. */
@@ -88,7 +88,7 @@ export default function SummaryTab({ onPick }: { onPick: (key: string) => void }
   const near = act.find((m) => m.sd != null)
 
   const kpi: [string, string, ReactNode, string, string][] = [
-    ['PO aktif', String(act.length), `${all.filter((m) => m.status === 'run').length} sedang dikerjakan hari ini`, '#eef0fd', '#5b6be0'],
+    ['PO aktif', String(act.length), `${all.filter((m) => m.status === 'run').length} sedang dikerjakan hari ini`, '#e6f2fb', '#1b74bb'],
     [
       'Shipment ≤ H-7',
       `${act.filter((m) => m.sd != null && m.sd <= 7).length} PO`,

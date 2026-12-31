@@ -8,30 +8,30 @@
 /* perangkat sentuh (tablet/HP; any-pointer supaya iPad + keyboard/trackpad tetap terdeteksi): grid karton operator dibatasi 2 baris, sisanya di-scroll. PC/laptop (mouse) tidak terpengaruh */
 @custom-variant touch (@media (any-pointer: coarse));
 
-/* Warna & token tema (diambil dari mockup.html) */
+/* Warna & token tema (tata letak dari mockup.html, warna utama biru dari logo.png) */
 @theme {
   --font-sans: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   /* tablet landscape (±960px): login 2 kolom kiri-kanan */
   --breakpoint-tab: 56.25rem;
 
-  --color-bg: #f1f3fa;
+  --color-bg: #eff4f9;
   --color-ink: #1f2534;
   --color-ink2: #4b5366;
   --color-mute: #8b93a5;
   --color-line: #e8ebf1;
   --color-soft: #f7f8fb;
 
-  --color-pri: #5b6be0;
-  --color-pri2: #eef0fd;
-  --color-pri3: #c9cff7;
+  --color-pri: #1b74bb;
+  --color-pri2: #e6f2fb;
+  --color-pri3: #b5d8f2;
   --color-ok: #2f9e84;
   --color-ok2: #e6f5f0;
   --color-warn: #d4912b;
   --color-warn2: #fcf3e3;
   --color-bad: #d65f69;
   --color-bad2: #fcecee;
-  --color-sky: #3d8fcb;
-  --color-sky2: #e8f2fa;
+  --color-sky: #5b6be0;
+  --color-sky2: #eef0fd;
   --color-vio: #8862cf;
   --color-vio2: #f2edfb;
 
@@ -44,7 +44,7 @@
   --animate-pulse-ring: pulse-ring 1.2s ease-in-out infinite;
 
   @keyframes flash {
-    0% { border-color: var(--cf); box-shadow: 0 0 0 4px rgba(91, 107, 224, 0.22); }
+    0% { border-color: var(--cf); box-shadow: 0 0 0 4px rgba(27, 116, 187, 0.22); }
     100% { box-shadow: 0 0 0 0 transparent; }
   }
   @keyframes shake {
@@ -56,7 +56,7 @@
     from { transform: translateY(-30px); opacity: 0; }
   }
   @keyframes pulse-ring {
-    50% { outline-offset: 8px; outline-color: rgba(91, 107, 224, 0.55); }
+    50% { outline-offset: 8px; outline-color: rgba(27, 116, 187, 0.55); }
   }
 }
 
@@ -96,7 +96,7 @@
       bg-soft border border-line text-ink2 hover:bg-[#eef1f6] disabled:opacity-45;
   }
   .btn-sm { @apply h-7 px-2.5 text-xs rounded-lg; }
-  .btn-pri { @apply bg-pri border-pri text-white hover:bg-[#4e5ed6]; }
+  .btn-pri { @apply bg-pri border-pri text-white hover:bg-[#155f9c]; }
   .btn-bad { @apply bg-bad border-bad text-white hover:bg-bad; }
 
   .inp {

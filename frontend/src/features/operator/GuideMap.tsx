@@ -28,8 +28,8 @@ export default function OperatorMap() {
         {/* daftar PO */}
         <Zone n={2} spot="po" sec="po" title="Daftar PO" desc="PO di line ini beserta saldo WIP. Klik untuk memilih PO." className="rounded-lg border border-line bg-white p-1.5">
           <div className="flex flex-col gap-1">
-            {['#5b6be0', '#2f9e84', '#d4912b', '#8862cf', '#3d8fcb'].map((c, i) => (
-              <i key={c} className="block h-5 rounded-[5px] border-l-[3px] bg-soft" style={{ borderColor: c, background: i === 0 ? '#eef0fd' : undefined }} />
+            {['#1b74bb', '#2f9e84', '#d4912b', '#8862cf', '#5b6be0'].map((c, i) => (
+              <i key={c} className="block h-5 rounded-[5px] border-l-[3px] bg-soft" style={{ borderColor: c, background: i === 0 ? '#e6f2fb' : undefined }} />
             ))}
           </div>
         </Zone>
@@ -55,7 +55,7 @@ export default function OperatorMap() {
             <div className="grid grid-cols-[1.4fr_repeat(4,1fr)] gap-1">
               <i className="block h-7 rounded bg-soft" />
               {[0, 1, 2, 3].map((i) => (
-                <i key={i} className="block h-7 rounded" style={{ background: i === 0 ? CT.full : '#eef0fd' }} />
+                <i key={i} className="block h-7 rounded" style={{ background: i === 0 ? CT.full : '#e6f2fb' }} />
               ))}
             </div>
           </Zone>

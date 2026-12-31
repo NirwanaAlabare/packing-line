@@ -78,9 +78,9 @@ export const operatorGuide: GuideDef = {
       body: (
         <Rows
           rows={[
-            [<><Dot c="#5b6be0" />Input hari ini</>, 'Total pcs yang diinput line ini hari ini, ke berapa karton, dan berapa yang sudah full. Klik untuk daftar input per karton.'],
+            [<><Dot c="#1b74bb" />Input hari ini</>, 'Total pcs yang diinput line ini hari ini, ke berapa karton, dan berapa yang sudah full. Klik untuk daftar input per karton.'],
             [<><Dot c="#c98625" />Saldo WIP</>, 'Total saldo WIP line ini (semua PO). Klik untuk rincian per WS dan size.'],
-            [<><Dot c="#3d8fcb" />Progress PO</>, 'Progress PO yang sedang dipilih. Klik untuk melihat order, packing, dan WIP per PO.'],
+            [<><Dot c="#5b6be0" />Progress PO</>, 'Progress PO yang sedang dipilih. Klik untuk melihat order, packing, dan WIP per PO.'],
           ]}
         />
       ),
@@ -108,7 +108,7 @@ export const operatorGuide: GuideDef = {
             <Rows
               rows={[
                 [<><Dot c="#2f9e84" />Berhasil</>, 'Popup hijau + bunyi "ting-ting". Kotak size ikut berkedip.'],
-                [<><Dot c="#5b6be0" />Karton full</>, 'Popup + 3 nada naik. Tutup & label karton, karton berikutnya otomatis aktif.'],
+                [<><Dot c="#1b74bb" />Karton full</>, 'Popup + 3 nada naik. Tutup & label karton, karton berikutnya otomatis aktif.'],
                 [<><Dot c="#d65f69" />Gagal</>, 'Popup merah + bunyi "buzz", kotak size bergetar. Baca keterangan di popup.'],
               ]}
             />
